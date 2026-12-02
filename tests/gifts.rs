@@ -45,7 +45,7 @@ async fn a_member_cannot_mark_their_own_gift_as_purchased(app: Application) -> l
     let me = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
 
-    app.post(format!("/cadeaux/{}/achete", gift.id))
+    app.post(format!("/gifts/{}/purchased", gift.id))
         .acting_as(&me)
         .await
         .assert_status(403);
@@ -59,7 +59,7 @@ async fn a_member_can_mark_and_unmark_another_members_gift(app: Application) -> 
     let other = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &other).create().await?;
 
-    app.post(format!("/cadeaux/{}/achete", gift.id))
+    app.post(format!("/gifts/{}/purchased", gift.id))
         .acting_as(&me)
         .await
         .assert_redirect();
@@ -69,12 +69,12 @@ async fn a_member_can_mark_and_unmark_another_members_gift(app: Application) -> 
     assert_eq!(gift.purchased_by, Some(me.id));
 
     // Le propriétaire ne peut pas annuler l'achat de quelqu'un d'autre.
-    app.post(format!("/cadeaux/{}/non-achete", gift.id))
+    app.post(format!("/gifts/{}/unpurchased", gift.id))
         .acting_as(&other)
         .await
         .assert_status(404);
 
-    app.post(format!("/cadeaux/{}/non-achete", gift.id))
+    app.post(format!("/gifts/{}/unpurchased", gift.id))
         .acting_as(&me)
         .await
         .assert_redirect();
@@ -97,7 +97,7 @@ async fn a_gift_cannot_be_marked_purchased_twice(app: Application) -> laravel::R
         .create()
         .await?;
 
-    app.post(format!("/cadeaux/{}/achete", gift.id))
+    app.post(format!("/gifts/{}/purchased", gift.id))
         .acting_as(&third)
         .await
         .assert_status(404);
@@ -109,7 +109,7 @@ async fn a_gift_cannot_be_marked_purchased_twice(app: Application) -> laravel::R
 async fn a_member_can_add_a_gift_to_their_list(app: Application) -> laravel::Result<()> {
     let me = User::factory().create().await?;
 
-    app.post("/cadeaux")
+    app.post("/gifts")
         .acting_as(&me)
         .form([
             ("name", "Vélo VTT rouge"),
@@ -120,7 +120,7 @@ async fn a_member_can_add_a_gift_to_their_list(app: Application) -> laravel::Res
             ("desire_level", "5"),
         ])
         .await
-        .assert_redirect_to("/ma-liste");
+        .assert_redirect_to("/my-gifts");
 
     let gift = Gift::first_where(Gift::name.eq("Vélo VTT rouge")).await?;
     let gift = gift.expect("gift created");
@@ -135,9 +135,9 @@ async fn a_member_can_add_a_gift_to_their_list(app: Application) -> laravel::Res
 async fn a_gift_name_is_required_and_urls_must_be_valid(app: Application) -> laravel::Result<()> {
     let me = User::factory().create().await?;
 
-    app.post("/cadeaux")
+    app.post("/gifts")
         .acting_as(&me)
-        .from("/ma-liste")
+        .from("/my-gifts")
         .form([("name", ""), ("url", "pas-une-url"), ("desire_level", "9")])
         .await
         .assert_redirect_back_with_errors(&["name", "url", "desire_level"]);
@@ -152,31 +152,31 @@ async fn a_member_can_update_and_delete_only_their_own_gifts(app: Application) -
     let mine = Gift::factory().for_(Gift::owner, &me).create().await?;
     let theirs = Gift::factory().for_(Gift::owner, &other).create().await?;
 
-    app.put(format!("/cadeaux/{}", mine.id))
+    app.put(format!("/gifts/{}", mine.id))
         .acting_as(&me)
         .form([("name", "Nouveau nom"), ("desire_level", "2")])
         .await
-        .assert_redirect_to("/ma-liste");
+        .assert_redirect_to("/my-gifts");
 
     let mine = mine.fresh().await?.expect("gift still exists");
     assert_eq!(mine.name, "Nouveau nom");
     assert_eq!(mine.desire_level, 2);
 
-    app.put(format!("/cadeaux/{}", theirs.id))
+    app.put(format!("/gifts/{}", theirs.id))
         .acting_as(&me)
         .form([("name", "Piraté"), ("desire_level", "1")])
         .await
         .assert_status(404);
 
-    app.delete(format!("/cadeaux/{}", theirs.id))
+    app.delete(format!("/gifts/{}", theirs.id))
         .acting_as(&me)
         .await
         .assert_status(404);
 
-    app.delete(format!("/cadeaux/{}", mine.id))
+    app.delete(format!("/gifts/{}", mine.id))
         .acting_as(&me)
         .await
-        .assert_redirect_to("/ma-liste");
+        .assert_redirect_to("/my-gifts");
 
     assert!(Gift::find(mine.id).await?.is_none());
 
@@ -188,23 +188,23 @@ async fn marking_a_gift_received_hides_it_from_the_list(app: Application) -> lar
     let me = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
 
-    app.get("/ma-liste")
+    app.get("/my-gifts")
         .acting_as(&me)
         .await
         .assert_inertia()
         .component("MyGifts")
         .has_count("gifts", 1);
 
-    app.post(format!("/cadeaux/{}/recu", gift.id))
+    app.post(format!("/gifts/{}/received", gift.id))
         .acting_as(&me)
         .await
-        .assert_redirect_to("/ma-liste");
+        .assert_redirect_to("/my-gifts");
 
     let gift = gift.fresh().await?.expect("gift still exists");
     assert_eq!(gift.status, Status::Received);
     assert!(gift.received_at.is_some());
 
-    app.get("/ma-liste")
+    app.get("/my-gifts")
         .acting_as(&me)
         .await
         .assert_inertia()
@@ -224,10 +224,10 @@ async fn deleting_a_purchased_gift_notifies_the_purchaser(app: Application) -> l
         .create()
         .await?;
 
-    app.delete(format!("/cadeaux/{}", gift.id))
+    app.delete(format!("/gifts/{}", gift.id))
         .acting_as(&me)
         .await
-        .assert_redirect_to("/ma-liste");
+        .assert_redirect_to("/my-gifts");
 
     notifications.assert_sent_to::<GiftRemovedByOwner>(&purchaser);
 
@@ -239,12 +239,12 @@ async fn the_member_page_forbids_your_own_list(app: Application) -> laravel::Res
     let me = User::factory().create().await?;
     let other = User::factory().create().await?;
 
-    app.get(format!("/membre/{}", me.id))
+    app.get(format!("/members/{}", me.id))
         .acting_as(&me)
         .await
         .assert_status(403);
 
-    app.get(format!("/membre/{}", other.id))
+    app.get(format!("/members/{}", other.id))
         .acting_as(&me)
         .await
         .assert_ok()

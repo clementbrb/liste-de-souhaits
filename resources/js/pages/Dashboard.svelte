@@ -33,13 +33,13 @@
     }
 
     function markPurchased(gift: Gift) {
-        router.post(`/cadeaux/${gift.id}/achete`);
+        router.post(`/gifts/${gift.id}/purchased`);
     }
 
     function askUnmark(gift: Gift) {
         confirm = {
             message: 'Remettre ce cadeau comme non acheté ?',
-            action: () => router.post(`/cadeaux/${gift.id}/non-achete`),
+            action: () => router.post(`/gifts/${gift.id}/unpurchased`),
         };
     }
 </script>
@@ -63,7 +63,7 @@
         <section class="rounded-2xl bg-white p-6 shadow">
             <h2 class="text-lg font-semibold">Ma liste</h2>
             <p class="mt-1 text-sm text-stone-600">{my_available} idée(s) de cadeaux sur ta liste.</p>
-            <a href="/ma-liste" class="mt-3 inline-block rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
+            <a href="/my-gifts" class="mt-3 inline-block rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
                 Gérer ma liste de cadeaux
             </a>
         </section>

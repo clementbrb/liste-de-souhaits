@@ -18,21 +18,21 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/", dashboard::show);
-        route.get("/ma-liste", my_gifts::show);
-        route.get("/membre/{user}", member_gifts::show);
+        route.get("/my-gifts", my_gifts::show);
+        route.get("/members/{user}", member_gifts::show);
 
-        route.post("/cadeaux", my_gifts::store);
-        route.put("/cadeaux/{gift}", my_gifts::update);
-        route.delete("/cadeaux/{gift}", my_gifts::destroy);
-        route.post("/cadeaux/{gift}/recu", my_gifts::mark_received);
-        route.post("/cadeaux/{gift}/achete", gifts::mark_purchased);
-        route.post("/cadeaux/{gift}/non-achete", gifts::unmark_purchased);
+        route.post("/gifts", my_gifts::store);
+        route.put("/gifts/{gift}", my_gifts::update);
+        route.delete("/gifts/{gift}", my_gifts::destroy);
+        route.post("/gifts/{gift}/received", my_gifts::mark_received);
+        route.post("/gifts/{gift}/purchased", gifts::mark_purchased);
+        route.post("/gifts/{gift}/unpurchased", gifts::unmark_purchased);
 
         route.prefix("/admin").middleware(ensure_user_is_admin).group(|route| {
-            route.get("/membres", admin::show);
-            route.post("/membres", admin::store);
-            route.post("/membres/{user}/role", admin::toggle_admin);
-            route.delete("/membres/{user}", admin::destroy);
+            route.get("/members", admin::show);
+            route.post("/members", admin::store);
+            route.post("/members/{user}/role", admin::toggle_admin);
+            route.delete("/members/{user}", admin::destroy);
         });
     });
 

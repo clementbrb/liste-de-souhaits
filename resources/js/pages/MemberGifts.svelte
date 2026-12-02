@@ -19,13 +19,13 @@
     let confirm = $state<{ message: string; action: () => void } | null>(null);
 
     function markPurchased(gift: Gift) {
-        router.post(`/cadeaux/${gift.id}/achete`);
+        router.post(`/gifts/${gift.id}/purchased`);
     }
 
     function askUnmark(gift: Gift) {
         confirm = {
             message: 'Remettre ce cadeau comme non acheté ?',
-            action: () => router.post(`/cadeaux/${gift.id}/non-achete`),
+            action: () => router.post(`/gifts/${gift.id}/unpurchased`),
         };
     }
 </script>

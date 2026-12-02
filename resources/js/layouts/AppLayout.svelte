@@ -18,9 +18,9 @@
                     <p class="text-sm text-stone-500">Bonjour <span class="font-semibold text-red-700">{user.name}</span></p>
                     <nav class="mt-1 flex gap-3 text-sm">
                         <Link href="/" class="text-red-700 hover:underline">Accueil</Link>
-                        <Link href="/ma-liste" class="text-red-700 hover:underline">Ma liste</Link>
+                        <Link href="/my-gifts" class="text-red-700 hover:underline">Ma liste</Link>
                         {#if user.is_admin}
-                            <Link href="/admin/membres" class="text-red-700 hover:underline">Administration</Link>
+                            <Link href="/admin/members" class="text-red-700 hover:underline">Administration</Link>
                         {/if}
                     </nav>
                 </div>
