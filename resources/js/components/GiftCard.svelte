@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
+    import Stars from '@/components/Stars.svelte';
     import type { Gift } from '@/types';
     import { formatDate } from '@/lib/format';
 
@@ -14,7 +15,10 @@
             <p class="mt-1 text-sm text-stone-600">{gift.description}</p>
         {/if}
         <div class="mt-2 flex flex-wrap gap-2 text-xs">
-            <span class="rounded-full bg-amber-100 px-2 py-1">Envie : {gift.desire_level}/5</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1">
+                Envie
+                <Stars value={gift.desire_level} />
+            </span>
             {#if gift.condition}
                 <span class="rounded-full bg-stone-100 px-2 py-1">{gift.condition}</span>
             {/if}

@@ -3,6 +3,7 @@
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
+    import Stars from '@/components/Stars.svelte';
     import type { Gift } from '@/types';
 
     interface Props {
@@ -141,16 +142,10 @@
                         {#if form.errors.condition}<span class="text-sm text-red-600">{form.errors.condition}</span>{/if}
                     </div>
                     <div>
-                        <label for="desire_level" class="block text-sm font-medium">Niveau d'envie * (1 à 5)</label>
-                        <select
-                            id="desire_level"
-                            bind:value={form.desire_level}
-                            class="mt-1 w-full rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
-                        >
-                            {#each [1, 2, 3, 4, 5] as level (level)}
-                                <option value={level}>{level} / 5</option>
-                            {/each}
-                        </select>
+                        <span id="desire_level" class="block text-sm font-medium">Niveau d'envie * (1 à 5)</span>
+                        <div class="mt-1">
+                            <Stars value={form.desire_level} interactive onSelect={(level) => (form.desire_level = level)} />
+                        </div>
                         {#if form.errors.desire_level}<span class="text-sm text-red-600">{form.errors.desire_level}</span>{/if}
                     </div>
                 </div>
