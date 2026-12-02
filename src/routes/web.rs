@@ -2,7 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::ValidateSignature;
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, dashboard, gifts, member_gifts, my_gifts};
+use crate::http::handlers::{admin, auth, dashboard, gifts, member_gifts, my_gifts};
+use crate::http::middleware::ensure_user_is_admin;
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -26,6 +27,13 @@ pub fn routes(route: &mut Router) {
         route.post("/cadeaux/{gift}/recu", my_gifts::mark_received);
         route.post("/cadeaux/{gift}/achete", gifts::mark_purchased);
         route.post("/cadeaux/{gift}/non-achete", gifts::unmark_purchased);
+
+        route.prefix("/admin").middleware(ensure_user_is_admin).group(|route| {
+            route.get("/membres", admin::show);
+            route.post("/membres", admin::store);
+            route.post("/membres/{user}/role", admin::toggle_admin);
+            route.delete("/membres/{user}", admin::destroy);
+        });
     });
 
     route.fallback(async || laravel::abort(404));
