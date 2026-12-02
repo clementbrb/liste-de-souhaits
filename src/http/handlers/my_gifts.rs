@@ -10,17 +10,40 @@ use crate::notifications::GiftRemovedByOwner;
 #[laravel::input]
 #[validate(authenticated)]
 pub struct GiftForm {
-    #[validate(required, max_length(255))]
+    #[validate(
+        required.message("Le :attribute est obligatoire."),
+        max_length(255).message("Le :attribute ne doit pas dépasser :max caractères."),
+        label = "nom"
+    )]
     pub name: String,
-    #[validate(max_length(2000))]
+    #[validate(
+        max_length(2000).message("La :attribute ne doit pas dépasser :max caractères."),
+        label = "description"
+    )]
     pub description: Option<String>,
-    #[validate(url, max_length(2000))]
+    #[validate(
+        url.message("Le :attribute doit être une URL valide (https://...)."),
+        max_length(2000).message("Le :attribute ne doit pas dépasser :max caractères."),
+        label = "lien"
+    )]
     pub url: Option<String>,
-    #[validate(one_of("neuf", "occasion"))]
+    #[validate(
+        one_of("neuf", "occasion").message("La :attribute doit être « neuf » ou « occasion »."),
+        label = "condition"
+    )]
     pub condition: Option<String>,
-    #[validate(max_length(100))]
+    #[validate(
+        max_length(100).message("Le :attribute ne doit pas dépasser :max caractères."),
+        label = "prix"
+    )]
     pub price: Option<String>,
-    #[validate(required, min_value(1), max_value(5))]
+    #[validate(
+        required.message("Le :attribute est obligatoire."),
+        min_value(1).message("Le :attribute doit être au moins :min."),
+        max_value(5).message("Le :attribute doit être au plus :max."),
+        invalid = "Le :attribute doit être un nombre entier.",
+        label = "niveau d'envie"
+    )]
     pub desire_level: i16,
 }
 

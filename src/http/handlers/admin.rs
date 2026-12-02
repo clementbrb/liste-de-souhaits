@@ -8,10 +8,20 @@ use crate::models::User;
 #[laravel::input]
 #[validate(authenticated)]
 pub struct MemberForm {
-    #[validate(required, max_length(255))]
+    #[validate(
+        required.message("Le :attribute est obligatoire."),
+        max_length(255).message("Le :attribute ne doit pas dépasser :max caractères."),
+        label = "nom"
+    )]
     pub name: String,
     #[transform(lowercase)]
-    #[validate(required, email, max_length(255), unique(User::email))]
+    #[validate(
+        required.message("L':attribute est obligatoire."),
+        email.message("L':attribute doit être une adresse e-mail valide."),
+        max_length(255).message("L':attribute ne doit pas dépasser :max caractères."),
+        unique(User::email).message("Cette :attribute est déjà utilisée par un autre membre."),
+        label = "adresse e-mail"
+    )]
     pub email: String,
     #[serde(default)]
     pub is_admin: bool,

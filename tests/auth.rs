@@ -56,7 +56,8 @@ async fn the_login_form_requires_a_valid_email(app: Application) {
         .from("/login")
         .form([("email", "pas-un-email")])
         .await
-        .assert_redirect_back_with_errors(&["email"]);
+        .assert_redirect_back_with_errors(&["email"])
+        .assert_invalid_messages(&[("email", "adresse e-mail valide")]);
 }
 
 #[laravel::test]

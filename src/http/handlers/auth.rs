@@ -17,7 +17,11 @@ pub async fn show_login() -> Page {
 #[laravel::input]
 #[validate(anyone)]
 pub struct LoginLinkRequest {
-    #[validate(required, email)]
+    #[validate(
+        required.message("L':attribute est obligatoire."),
+        email.message("L':attribute doit être une adresse e-mail valide."),
+        label = "adresse e-mail"
+    )]
     pub email: String,
 }
 

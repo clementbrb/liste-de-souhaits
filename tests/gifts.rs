@@ -140,7 +140,12 @@ async fn a_gift_name_is_required_and_urls_must_be_valid(app: Application) -> lar
         .from("/my-gifts")
         .form([("name", ""), ("url", "pas-une-url"), ("desire_level", "9")])
         .await
-        .assert_redirect_back_with_errors(&["name", "url", "desire_level"]);
+        .assert_redirect_back_with_errors(&["name", "url", "desire_level"])
+        .assert_invalid_messages(&[
+            ("name", "obligatoire"),
+            ("url", "URL valide"),
+            ("desire_level", "au plus"),
+        ]);
 
     Ok(())
 }

@@ -50,7 +50,8 @@ async fn an_admin_can_add_a_member_with_a_unique_email(app: Application) -> lara
         .from("/admin/members")
         .form([("name", "Clone"), ("email", "tata@famille.local")])
         .await
-        .assert_redirect_back_with_errors(&["email"]);
+        .assert_redirect_back_with_errors(&["email"])
+        .assert_invalid_messages(&[("email", "déjà utilisée")]);
 
     Ok(())
 }
