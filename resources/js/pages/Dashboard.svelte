@@ -107,8 +107,8 @@
                                                         </div>
                                                     {/if}
                                                 {:else}
-                                                    <div class="aura aura-gold">
-                                                        <button onclick={() => markPurchased(gift)} class="btn btn-primary btn-xs">
+                                                    <div class="aura">
+                                                        <button onclick={() => markPurchased(gift)} class="btn btn-xs">
                                                             Je m'occupe de cette idée
                                                         </button>
                                                     </div>
