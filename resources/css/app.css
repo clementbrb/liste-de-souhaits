@@ -2,11 +2,12 @@
 
 @plugin 'daisyui';
 
-/* Thème de Noël personnalisé (palette crème / rouge / vert sapin / doré). */
+/* Thème clair de Noël (palette crème / rouge / vert sapin / doré). */
 @plugin 'daisyui/theme' {
     name: 'noel';
     default: true;
     prefersdark: false;
+    color-scheme: light;
 
     --color-base-100: oklch(98.5% 0.015 95);
     --color-base-200: oklch(95.5% 0.035 92);
@@ -27,6 +28,39 @@
     --color-warning: oklch(75% 0.15 80);
     --color-warning-content: oklch(30% 0.05 70);
     --color-error: oklch(55% 0.2 25);
+    --color-error-content: oklch(98% 0.01 90);
+
+    --radius-box: 1rem;
+    --radius-field: 0.5rem;
+    --radius-selector: 0.5rem;
+}
+
+/* Thème sombre de Noël : appliqué via data-theme="noel-dark", ou
+   automatiquement quand le système est en mode sombre (prefersdark). */
+@plugin 'daisyui/theme' {
+    name: 'noel-dark';
+    prefersdark: true;
+    color-scheme: dark;
+
+    --color-base-100: oklch(24% 0.02 55);
+    --color-base-200: oklch(20% 0.02 55);
+    --color-base-300: oklch(30% 0.025 55);
+    --color-base-content: oklch(94% 0.015 90);
+    --color-primary: oklch(62% 0.2 27);
+    --color-primary-content: oklch(98% 0.01 90);
+    --color-secondary: oklch(66% 0.15 145);
+    --color-secondary-content: oklch(15% 0.05 145);
+    --color-accent: oklch(78% 0.14 75);
+    --color-accent-content: oklch(25% 0.05 70);
+    --color-neutral: oklch(80% 0.02 60);
+    --color-neutral-content: oklch(20% 0.02 55);
+    --color-info: oklch(70% 0.12 240);
+    --color-info-content: oklch(15% 0.05 240);
+    --color-success: oklch(65% 0.15 145);
+    --color-success-content: oklch(15% 0.05 145);
+    --color-warning: oklch(78% 0.15 80);
+    --color-warning-content: oklch(25% 0.05 70);
+    --color-error: oklch(65% 0.2 25);
     --color-error-content: oklch(98% 0.01 90);
 
     --radius-box: 1rem;

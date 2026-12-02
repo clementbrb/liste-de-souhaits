@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Link, usePage } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
+    import ThemeSwitcher from '@/components/ThemeSwitcher.svelte';
     import type { SharedProps } from '@/types';
 
     let { children }: { children: Snippet } = $props();
@@ -26,9 +27,12 @@
                         {/if}
                     </nav>
                 </div>
-                <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
-                    Se déconnecter
-                </Link>
+                <div class="flex items-center gap-2">
+                    <ThemeSwitcher />
+                    <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
+                        Se déconnecter
+                    </Link>
+                </div>
             </header>
         {/if}
 

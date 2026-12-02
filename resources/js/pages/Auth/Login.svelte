@@ -1,5 +1,6 @@
 <script lang="ts">
     import { useForm, usePage } from '@inertiajs/svelte';
+    import ThemeSwitcher from '@/components/ThemeSwitcher.svelte';
     import type { SharedProps } from '@/types';
 
     const form = useForm({ email: '' });
@@ -17,6 +18,9 @@
 </svelte:head>
 
 <div class="flex min-h-screen items-center justify-center bg-base-200 px-4 text-base-content antialiased">
+    <div class="absolute right-4 top-4">
+        <ThemeSwitcher />
+    </div>
     <div class="card w-full max-w-md bg-base-100 shadow-xl">
         <div class="card-body p-8">
             <h1 class="card-title text-primary">Liste de Noël familiale</h1>
