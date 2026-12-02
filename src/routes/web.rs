@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::ValidateSignature;
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, dashboard, gifts, my_gifts};
+use crate::http::handlers::{auth, dashboard, gifts, member_gifts, my_gifts};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -18,6 +18,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/", dashboard::show);
         route.get("/ma-liste", my_gifts::show);
+        route.get("/membre/{user}", member_gifts::show);
 
         route.post("/cadeaux", my_gifts::store);
         route.put("/cadeaux/{gift}", my_gifts::update);
