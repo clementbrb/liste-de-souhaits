@@ -64,7 +64,7 @@
     function askReceived(gift: Gift) {
         confirm = {
             message: 'Confirmer que tu as bien reçu ce cadeau ?',
-            action: () => router.post(`/gifts/${gift.id}/received`),
+            action: () => router.post(`/gifts/${gift.id}/received`, {}, { onSuccess: () => window.dispatchEvent(new Event('confetti')) }),
         };
     }
 </script>

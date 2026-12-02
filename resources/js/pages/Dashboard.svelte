@@ -33,7 +33,7 @@
     }
 
     function markPurchased(gift: Gift) {
-        router.post(`/gifts/${gift.id}/purchased`);
+        router.post(`/gifts/${gift.id}/purchased`, {}, { onSuccess: () => window.dispatchEvent(new Event('confetti')) });
     }
 
     function askUnmark(gift: Gift) {
