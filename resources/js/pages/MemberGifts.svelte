@@ -19,13 +19,13 @@
     let confirm = $state<{ message: string; action: () => void } | null>(null);
 
     function markPurchased(gift: Gift) {
-        router.post(`/gifts/${gift.id}/purchased`, {}, { onSuccess: () => window.dispatchEvent(new Event('confetti')) });
+        router.post(`/gifts/${gift.id}/purchased`, {}, { viewTransition: true, onSuccess: () => window.dispatchEvent(new Event('confetti')) });
     }
 
     function askUnmark(gift: Gift) {
         confirm = {
             message: 'Remettre ce cadeau comme non acheté ?',
-            action: () => router.post(`/gifts/${gift.id}/unpurchased`),
+            action: () => router.post(`/gifts/${gift.id}/unpurchased`, {}, { viewTransition: true }),
         };
     }
 </script>

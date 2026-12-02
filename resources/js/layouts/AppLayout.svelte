@@ -17,14 +17,14 @@
                 <div>
                     <p class="text-sm text-stone-500">Bonjour <span class="font-semibold text-red-700">{user.name}</span></p>
                     <nav class="mt-1 flex gap-3 text-sm">
-                        <Link href="/" class="text-red-700 hover:underline">Accueil</Link>
-                        <Link href="/my-gifts" class="text-red-700 hover:underline">Ma liste</Link>
+                        <Link href="/" viewTransition class="text-red-700 hover:underline">Accueil</Link>
+                        <Link href="/my-gifts" viewTransition class="text-red-700 hover:underline">Ma liste</Link>
                         {#if user.is_admin}
-                            <Link href="/admin/members" class="text-red-700 hover:underline">Administration</Link>
+                            <Link href="/admin/members" viewTransition class="text-red-700 hover:underline">Administration</Link>
                         {/if}
                     </nav>
                 </div>
-                <Link href="/logout" method="post" as="button" class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100">
+                <Link href="/logout" method="post" viewTransition as="button" class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100">
                     Se déconnecter
                 </Link>
             </header>

@@ -8,7 +8,7 @@
 
     function submit(e: SubmitEvent) {
         e.preventDefault();
-        form.post('/login');
+        form.post('/login', { viewTransition: true });
     }
 </script>
 

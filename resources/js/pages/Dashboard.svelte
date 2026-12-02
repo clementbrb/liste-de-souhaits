@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { router, usePage } from '@inertiajs/svelte';
+    import { Link, router, usePage } from '@inertiajs/svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
@@ -33,13 +33,13 @@
     }
 
     function markPurchased(gift: Gift) {
-        router.post(`/gifts/${gift.id}/purchased`, {}, { onSuccess: () => window.dispatchEvent(new Event('confetti')) });
+        router.post(`/gifts/${gift.id}/purchased`, {}, { viewTransition: true, onSuccess: () => window.dispatchEvent(new Event('confetti')) });
     }
 
     function askUnmark(gift: Gift) {
         confirm = {
             message: 'Remettre ce cadeau comme non acheté ?',
-            action: () => router.post(`/gifts/${gift.id}/unpurchased`),
+            action: () => router.post(`/gifts/${gift.id}/unpurchased`, {}, { viewTransition: true }),
         };
     }
 </script>
@@ -63,9 +63,9 @@
         <section class="rounded-2xl bg-white p-6 shadow">
             <h2 class="text-lg font-semibold">Ma liste</h2>
             <p class="mt-1 text-sm text-stone-600">{my_available} idée(s) de cadeaux sur ta liste.</p>
-            <a href="/my-gifts" class="mt-3 inline-block rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
+            <Link href="/my-gifts" viewTransition class="mt-3 inline-block rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
                 Gérer ma liste de cadeaux
-            </a>
+            </Link>
         </section>
 
         <section class="space-y-6">

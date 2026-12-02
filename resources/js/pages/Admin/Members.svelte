@@ -18,17 +18,17 @@
 
     function submit(e: SubmitEvent) {
         e.preventDefault();
-        form.post('/admin/members', { onSuccess: () => form.reset() });
+        form.post('/admin/members', { viewTransition: true, onSuccess: () => form.reset() });
     }
 
     function toggleAdmin(member: User) {
-        router.post(`/admin/members/${member.id}/role`);
+        router.post(`/admin/members/${member.id}/role`, {}, { viewTransition: true });
     }
 
     function askDelete(member: User) {
         confirm = {
             message: `Supprimer ${member.name} et toute sa liste ?`,
-            action: () => router.delete(`/admin/members/${member.id}`),
+            action: () => router.delete(`/admin/members/${member.id}`, { viewTransition: true }),
         };
     }
 </script>

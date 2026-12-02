@@ -27,9 +27,9 @@
     function submit(e: SubmitEvent) {
         e.preventDefault();
         if (editingId) {
-            form.put(`/gifts/${editingId}`, { onSuccess: resetForm });
+            form.put(`/gifts/${editingId}`, { viewTransition: true, onSuccess: resetForm });
         } else {
-            form.post('/gifts', { onSuccess: resetForm });
+            form.post('/gifts', { viewTransition: true, onSuccess: resetForm });
         }
     }
 
@@ -57,14 +57,14 @@
     function askDelete(gift: Gift) {
         confirm = {
             message: 'Supprimer ce cadeau ?',
-            action: () => router.delete(`/gifts/${gift.id}`),
+            action: () => router.delete(`/gifts/${gift.id}`, { viewTransition: true }),
         };
     }
 
     function askReceived(gift: Gift) {
         confirm = {
             message: 'Confirmer que tu as bien reçu ce cadeau ?',
-            action: () => router.post(`/gifts/${gift.id}/received`, {}, { onSuccess: () => window.dispatchEvent(new Event('confetti')) }),
+            action: () => router.post(`/gifts/${gift.id}/received`, {}, { viewTransition: true, onSuccess: () => window.dispatchEvent(new Event('confetti')) }),
         };
     }
 </script>
