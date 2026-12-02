@@ -59,9 +59,11 @@
                                         </div>
                                     {/if}
                                 {:else}
-                                    <button onclick={() => markPurchased(gift)} class="btn btn-primary btn-xs">
-                                        Je m'occupe de cette idée
-                                    </button>
+                                    <div class="aura aura-gold">
+                                        <button onclick={() => markPurchased(gift)} class="btn btn-primary btn-xs">
+                                            Je m'occupe de cette idée
+                                        </button>
+                                    </div>
                                 {/if}
                             {/snippet}
                         </GiftCard>
