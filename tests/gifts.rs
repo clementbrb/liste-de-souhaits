@@ -1,0 +1,256 @@
+use app::models::{Gift, Status, User};
+use app::notifications::GiftRemovedByOwner;
+use laravel::notification;
+use laravel::prelude::*;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn the_dashboard_lists_other_members_gifts(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let gift = Gift::factory().for_(Gift::owner, &other).create().await?;
+
+    app.get("/")
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Dashboard")
+        .has("members")
+        .has("my_available")
+        .has("days_until_christmas")
+        .satisfies("members.0.gifts.0.id", |id: i64| id == gift.id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn received_gifts_are_hidden_from_the_dashboard(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    Gift::factory().for_(Gift::owner, &other).received().create().await?;
+
+    app.get("/")
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .satisfies("members.0.gifts", |gifts: Vec<serde_json::Value>| gifts.is_empty());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_member_cannot_mark_their_own_gift_as_purchased(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
+
+    app.post(format!("/cadeaux/{}/achete", gift.id))
+        .acting_as(&me)
+        .await
+        .assert_status(403);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_member_can_mark_and_unmark_another_members_gift(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let gift = Gift::factory().for_(Gift::owner, &other).create().await?;
+
+    app.post(format!("/cadeaux/{}/achete", gift.id))
+        .acting_as(&me)
+        .await
+        .assert_redirect();
+
+    let gift = gift.fresh().await?.expect("gift still exists");
+    assert_eq!(gift.status, Status::Purchased);
+    assert_eq!(gift.purchased_by, Some(me.id));
+
+    // Le propriétaire ne peut pas annuler l'achat de quelqu'un d'autre.
+    app.post(format!("/cadeaux/{}/non-achete", gift.id))
+        .acting_as(&other)
+        .await
+        .assert_status(404);
+
+    app.post(format!("/cadeaux/{}/non-achete", gift.id))
+        .acting_as(&me)
+        .await
+        .assert_redirect();
+
+    let gift = gift.fresh().await?.expect("gift still exists");
+    assert_eq!(gift.status, Status::Available);
+    assert_eq!(gift.purchased_by, None);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_gift_cannot_be_marked_purchased_twice(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let third = User::factory().create().await?;
+    let gift = Gift::factory()
+        .for_(Gift::owner, &other)
+        .purchased_by(&me)
+        .create()
+        .await?;
+
+    app.post(format!("/cadeaux/{}/achete", gift.id))
+        .acting_as(&third)
+        .await
+        .assert_status(404);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_member_can_add_a_gift_to_their_list(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+
+    app.post("/cadeaux")
+        .acting_as(&me)
+        .form([
+            ("name", "Vélo VTT rouge"),
+            ("description", "Taille L"),
+            ("url", "https://example.com/vtt"),
+            ("condition", "neuf"),
+            ("price", "400-500 €"),
+            ("desire_level", "5"),
+        ])
+        .await
+        .assert_redirect_to("/ma-liste");
+
+    let gift = Gift::first_where(Gift::name.eq("Vélo VTT rouge")).await?;
+    let gift = gift.expect("gift created");
+    assert_eq!(gift.user_id, me.id);
+    assert_eq!(gift.status, Status::Available);
+    assert_eq!(gift.desire_level, 5);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_gift_name_is_required_and_urls_must_be_valid(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+
+    app.post("/cadeaux")
+        .acting_as(&me)
+        .from("/ma-liste")
+        .form([("name", ""), ("url", "pas-une-url"), ("desire_level", "9")])
+        .await
+        .assert_redirect_back_with_errors(&["name", "url", "desire_level"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_member_can_update_and_delete_only_their_own_gifts(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let mine = Gift::factory().for_(Gift::owner, &me).create().await?;
+    let theirs = Gift::factory().for_(Gift::owner, &other).create().await?;
+
+    app.put(format!("/cadeaux/{}", mine.id))
+        .acting_as(&me)
+        .form([("name", "Nouveau nom"), ("desire_level", "2")])
+        .await
+        .assert_redirect_to("/ma-liste");
+
+    let mine = mine.fresh().await?.expect("gift still exists");
+    assert_eq!(mine.name, "Nouveau nom");
+    assert_eq!(mine.desire_level, 2);
+
+    app.put(format!("/cadeaux/{}", theirs.id))
+        .acting_as(&me)
+        .form([("name", "Piraté"), ("desire_level", "1")])
+        .await
+        .assert_status(404);
+
+    app.delete(format!("/cadeaux/{}", theirs.id))
+        .acting_as(&me)
+        .await
+        .assert_status(404);
+
+    app.delete(format!("/cadeaux/{}", mine.id))
+        .acting_as(&me)
+        .await
+        .assert_redirect_to("/ma-liste");
+
+    assert!(Gift::find(mine.id).await?.is_none());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn marking_a_gift_received_hides_it_from_the_list(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
+
+    app.get("/ma-liste")
+        .acting_as(&me)
+        .await
+        .assert_inertia()
+        .component("MyGifts")
+        .has_count("gifts", 1);
+
+    app.post(format!("/cadeaux/{}/recu", gift.id))
+        .acting_as(&me)
+        .await
+        .assert_redirect_to("/ma-liste");
+
+    let gift = gift.fresh().await?.expect("gift still exists");
+    assert_eq!(gift.status, Status::Received);
+    assert!(gift.received_at.is_some());
+
+    app.get("/ma-liste")
+        .acting_as(&me)
+        .await
+        .assert_inertia()
+        .has_count("gifts", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn deleting_a_purchased_gift_notifies_the_purchaser(app: Application) -> laravel::Result<()> {
+    let notifications = notification::fake();
+    let me = User::factory().create().await?;
+    let purchaser = User::factory().create().await?;
+    let gift = Gift::factory()
+        .for_(Gift::owner, &me)
+        .purchased_by(&purchaser)
+        .create()
+        .await?;
+
+    app.delete(format!("/cadeaux/{}", gift.id))
+        .acting_as(&me)
+        .await
+        .assert_redirect_to("/ma-liste");
+
+    notifications.assert_sent_to::<GiftRemovedByOwner>(&purchaser);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_member_page_forbids_your_own_list(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let other = User::factory().create().await?;
+
+    app.get(format!("/membre/{}", me.id))
+        .acting_as(&me)
+        .await
+        .assert_status(403);
+
+    app.get(format!("/membre/{}", other.id))
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("MemberGifts")
+        .equals("member.id", other.id);
+
+    Ok(())
+}

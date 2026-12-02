@@ -87,17 +87,16 @@ pub async fn destroy(user: Authenticated<User>, gift: Gift) -> laravel::Result<R
     laravel::abort_unless(gift.user_id == user.id, 404)?;
 
     // Si quelqu'un avait déjà acheté ce cadeau, on le prévient que l'achat est inutile.
-    if gift.is_purchased() {
-        if let Some(purchaser_id) = gift.purchased_by {
-            if let Some(purchaser) = User::find(purchaser_id).await? {
-                notification::to(&purchaser)
-                    .send(GiftRemovedByOwner {
-                        owner_name: user.name.clone(),
-                        gift_name: gift.name.clone(),
-                    })
-                    .await?;
-            }
-        }
+    if gift.is_purchased()
+        && let Some(purchaser_id) = gift.purchased_by
+        && let Some(purchaser) = User::find(purchaser_id).await?
+    {
+        notification::to(&purchaser)
+            .send(GiftRemovedByOwner {
+                owner_name: user.name.clone(),
+                gift_name: gift.name.clone(),
+            })
+            .await?;
     }
 
     gift.delete().await?;
