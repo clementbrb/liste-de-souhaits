@@ -76,120 +76,101 @@
 
 <AppLayout>
     <div class="space-y-8">
-        <header class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-red-700">Ma liste de cadeaux</h1>
+        <header>
+            <h1 class="text-2xl font-bold text-primary">Ma liste de cadeaux</h1>
         </header>
 
-        <section class="rounded-2xl bg-white p-6 shadow">
-            <h2 class="text-lg font-semibold">{editingId ? 'Modifier le cadeau' : 'Ajouter un cadeau'}</h2>
-            <form onsubmit={submit} class="mt-4 space-y-4">
-                <div>
-                    <label for="name" class="block text-sm font-medium">Nom / courte description *</label>
-                    <input
-                        id="name"
-                        type="text"
-                        bind:value={form.name}
-                        class="mt-1 w-full rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
-                    />
-                    {#if form.errors.name}<span class="text-sm text-red-600">{form.errors.name}</span>{/if}
-                </div>
-                <div>
-                    <label for="description" class="block text-sm font-medium">Description complémentaire (couleur, taille, quantité...)</label>
-                    <textarea
-                        id="description"
-                        rows="2"
-                        bind:value={form.description}
-                        class="mt-1 w-full rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
-                    ></textarea>
-                    {#if form.errors.description}<span class="text-sm text-red-600">{form.errors.description}</span>{/if}
-                </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+        <section class="card bg-base-100 shadow-sm">
+            <div class="card-body p-6">
+                <h2 class="card-title">{editingId ? 'Modifier le cadeau' : 'Ajouter un cadeau'}</h2>
+                <form onsubmit={submit} class="mt-4 space-y-4">
                     <div>
-                        <label for="url" class="block text-sm font-medium">Lien URL</label>
-                        <input
-                            id="url"
-                            type="url"
-                            bind:value={form.url}
-                            placeholder="https://..."
-                            class="mt-1 w-full rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
-                        />
-                        {#if form.errors.url}<span class="text-sm text-red-600">{form.errors.url}</span>{/if}
+                        <label for="name" class="label">
+                            <span class="label-text">Nom / courte description *</span>
+                        </label>
+                        <input id="name" type="text" bind:value={form.name} class="input w-full" />
+                        {#if form.errors.name}<span class="text-sm text-error">{form.errors.name}</span>{/if}
                     </div>
                     <div>
-                        <label for="price" class="block text-sm font-medium">Prix ou fourchette de prix</label>
-                        <input
-                            id="price"
-                            type="text"
-                            bind:value={form.price}
-                            placeholder="ex : 20-30 €"
-                            class="mt-1 w-full rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
-                        />
-                        {#if form.errors.price}<span class="text-sm text-red-600">{form.errors.price}</span>{/if}
+                        <label for="description" class="label">
+                            <span class="label-text">Description complémentaire (couleur, taille, quantité...)</span>
+                        </label>
+                        <textarea id="description" rows="2" bind:value={form.description} class="textarea w-full"></textarea>
+                        {#if form.errors.description}<span class="text-sm text-error">{form.errors.description}</span>{/if}
                     </div>
-                </div>
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="condition" class="block text-sm font-medium">Neuf ou d'occasion</label>
-                        <select
-                            id="condition"
-                            bind:value={form.condition}
-                            class="mt-1 w-full rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
-                        >
-                            <option value="">Peu importe</option>
-                            <option value="neuf">Neuf</option>
-                            <option value="occasion">Occasion</option>
-                        </select>
-                        {#if form.errors.condition}<span class="text-sm text-red-600">{form.errors.condition}</span>{/if}
-                    </div>
-                    <div>
-                        <span id="desire_level" class="block text-sm font-medium">Niveau d'envie * (1 à 5)</span>
-                        <div class="mt-1">
-                            <Stars value={form.desire_level} interactive onSelect={(level) => (form.desire_level = level)} />
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="url" class="label">
+                                <span class="label-text">Lien URL</span>
+                            </label>
+                            <input id="url" type="url" bind:value={form.url} placeholder="https://..." class="input w-full" />
+                            {#if form.errors.url}<span class="text-sm text-error">{form.errors.url}</span>{/if}
                         </div>
-                        {#if form.errors.desire_level}<span class="text-sm text-red-600">{form.errors.desire_level}</span>{/if}
+                        <div>
+                            <label for="price" class="label">
+                                <span class="label-text">Prix ou fourchette de prix</span>
+                            </label>
+                            <input id="price" type="text" bind:value={form.price} placeholder="ex : 20-30 €" class="input w-full" />
+                            {#if form.errors.price}<span class="text-sm text-error">{form.errors.price}</span>{/if}
+                        </div>
                     </div>
-                </div>
-                <div class="flex gap-3">
-                    <button
-                        type="submit"
-                        disabled={form.processing}
-                        class="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
-                    >
-                        {editingId ? 'Enregistrer' : 'Ajouter'}
-                    </button>
-                    {#if editingId}
-                        <button type="button" onclick={cancelEdit} class="rounded-lg border border-stone-300 px-4 py-2 text-sm hover:bg-stone-100">
-                            Annuler
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="condition" class="label">
+                                <span class="label-text">Neuf ou d'occasion</span>
+                            </label>
+                            <select id="condition" bind:value={form.condition} class="select w-full">
+                                <option value="">Peu importe</option>
+                                <option value="neuf">Neuf</option>
+                                <option value="occasion">Occasion</option>
+                            </select>
+                            {#if form.errors.condition}<span class="text-sm text-error">{form.errors.condition}</span>{/if}
+                        </div>
+                        <div>
+                            <span id="desire_level" class="label">
+                                <span class="label-text">Niveau d'envie * (1 à 5)</span>
+                            </span>
+                            <div class="mt-1">
+                                <Stars value={form.desire_level} interactive onSelect={(level) => (form.desire_level = level)} />
+                            </div>
+                            {#if form.errors.desire_level}<span class="text-sm text-error">{form.errors.desire_level}</span>{/if}
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" disabled={form.processing} class="btn btn-primary">
+                            {editingId ? 'Enregistrer' : 'Ajouter'}
                         </button>
-                    {/if}
-                </div>
-            </form>
+                        {#if editingId}
+                            <button type="button" onclick={cancelEdit} class="btn btn-ghost">Annuler</button>
+                        {/if}
+                    </div>
+                </form>
+            </div>
         </section>
 
         <section>
             <h2 class="text-lg font-semibold">Mes idées ({gifts.length})</h2>
             <ul class="mt-4 space-y-4">
                 {#each gifts as gift (gift.id)}
-                    <li class="rounded-2xl bg-white p-5 shadow">
-                        <GiftCard {gift}>
-                            {#snippet actions()}
-                                <div class="flex shrink-0 flex-col items-end gap-2">
-                                    <div class="flex gap-2">
-                                        <button onclick={() => edit(gift)} class="text-xs text-stone-500 hover:text-red-700">Modifier</button>
-                                        <button onclick={() => askDelete(gift)} class="text-xs text-red-600 hover:underline">Supprimer</button>
+                    <li class="card bg-base-100 shadow-sm">
+                        <div class="card-body p-5">
+                            <GiftCard {gift}>
+                                {#snippet actions()}
+                                    <div class="flex shrink-0 flex-col items-end gap-2">
+                                        <div class="flex gap-2">
+                                            <button onclick={() => edit(gift)} class="btn btn-ghost btn-xs">Modifier</button>
+                                            <button onclick={() => askDelete(gift)} class="btn btn-ghost btn-xs text-error">Supprimer</button>
+                                        </div>
+                                        <button onclick={() => askReceived(gift)} class="btn btn-secondary btn-xs">
+                                            Reçu, merci !
+                                        </button>
                                     </div>
-                                    <button
-                                        onclick={() => askReceived(gift)}
-                                        class="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800"
-                                    >
-                                        Reçu, merci !
-                                    </button>
-                                </div>
-                            {/snippet}
-                        </GiftCard>
+                                {/snippet}
+                            </GiftCard>
+                        </div>
                     </li>
                 {:else}
-                    <li class="rounded-2xl bg-white p-5 text-sm text-stone-500 shadow">
+                    <li class="card bg-base-100 p-5 text-sm text-base-content/50 shadow-sm">
                         Aucune idée pour l'instant. Ajoute ton premier cadeau ci-dessus.
                     </li>
                 {/each}

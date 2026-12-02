@@ -36,42 +36,39 @@
 
 <AppLayout>
     <div class="space-y-8">
-        <header class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-red-700">Liste de {member.name}</h1>
-                <p class="text-sm text-stone-500">Indique ici ce que tu as acheté pour éviter les doublons.</p>
-            </div>
+        <header>
+            <h1 class="text-2xl font-bold text-primary">Liste de {member.name}</h1>
+            <p class="text-sm text-base-content/60">Indique ici ce que tu as acheté pour éviter les doublons.</p>
         </header>
 
         <ul class="space-y-4">
             {#each gifts as gift (gift.id)}
-                <li class="rounded-2xl bg-white p-5 shadow">
-                    <GiftCard {gift}>
-                        {#snippet actions()}
-                            {#if gift.status === 'purchased'}
-                                <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800">
-                                    Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
-                                </span>
-                                {#if gift.purchased_by === me?.id}
-                                    <div class="mt-2">
-                                        <button onclick={() => askUnmark(gift)} class="text-xs text-stone-500 hover:text-red-700">
-                                            Annuler mon achat
-                                        </button>
-                                    </div>
+                <li class="card bg-base-100 shadow-sm">
+                    <div class="card-body p-5">
+                        <GiftCard {gift}>
+                            {#snippet actions()}
+                                {#if gift.status === 'purchased'}
+                                    <span class="badge badge-soft badge-success">
+                                        Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
+                                    </span>
+                                    {#if gift.purchased_by === me?.id}
+                                        <div class="mt-2">
+                                            <button onclick={() => askUnmark(gift)} class="btn btn-ghost btn-xs">
+                                                Annuler mon achat
+                                            </button>
+                                        </div>
+                                    {/if}
+                                {:else}
+                                    <button onclick={() => markPurchased(gift)} class="btn btn-primary btn-xs">
+                                        Je m'occupe de cette idée
+                                    </button>
                                 {/if}
-                            {:else}
-                                <button
-                                    onclick={() => markPurchased(gift)}
-                                    class="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
-                                >
-                                    Je m'occupe de cette idée
-                                </button>
-                            {/if}
-                        {/snippet}
-                    </GiftCard>
+                            {/snippet}
+                        </GiftCard>
+                    </div>
                 </li>
             {:else}
-                <li class="rounded-2xl bg-white p-5 text-sm text-stone-500 shadow">
+                <li class="card bg-base-100 p-5 text-sm text-base-content/50 shadow-sm">
                     {member.name} n'a aucune idée de cadeau disponible pour l'instant.
                 </li>
             {/each}

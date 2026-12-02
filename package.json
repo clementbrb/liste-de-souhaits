@@ -18,6 +18,7 @@
         "@inertiajs/vite": "^3.8.0",
         "@tailwindcss/vite": "^4.3.3",
         "canvas-confetti": "^1.9.4",
+        "daisyui": "^5.8.3",
         "svelte": "^5.60.0",
         "tailwindcss": "^4.3.3",
         "typescript": "^5.9.3",

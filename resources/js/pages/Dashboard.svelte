@@ -50,79 +50,79 @@
 
 <AppLayout>
     <div class="space-y-8">
-        <section class="rounded-2xl bg-red-700 p-6 text-center text-white shadow">
+        <section class="rounded-box bg-primary p-6 text-center text-primary-content shadow-lg">
             {#if days_until_christmas > 0}
-                <p class="text-3xl font-bold">J-{days_until_christmas}</p>
-                <p class="mt-1 text-sm text-red-100">avant le prochain Noël</p>
+                <p class="font-serif text-4xl font-bold">J-{days_until_christmas}</p>
+                <p class="mt-1 text-sm text-primary-content/80">avant le prochain Noël</p>
             {:else}
-                <p class="text-3xl font-bold">C'est Noël !</p>
-                <p class="mt-1 text-sm text-red-100">Joyeux Noël à toute la famille</p>
+                <p class="font-serif text-4xl font-bold">C'est Noël !</p>
+                <p class="mt-1 text-sm text-primary-content/80">Joyeux Noël à toute la famille</p>
             {/if}
         </section>
 
-        <section class="rounded-2xl bg-white p-6 shadow">
-            <h2 class="text-lg font-semibold">Ma liste</h2>
-            <p class="mt-1 text-sm text-stone-600">{my_available} idée(s) de cadeaux sur ta liste.</p>
-            <Link href="/my-gifts" viewTransition class="mt-3 inline-block rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
-                Gérer ma liste de cadeaux
-            </Link>
+        <section class="card bg-base-100 shadow-sm">
+            <div class="card-body p-6">
+                <h2 class="card-title">Ma liste</h2>
+                <p class="text-sm text-base-content/70">{my_available} idée(s) de cadeaux sur ta liste.</p>
+                <div class="card-actions mt-2">
+                    <Link href="/my-gifts" viewTransition class="btn btn-primary btn-sm">Gérer ma liste de cadeaux</Link>
+                </div>
+            </div>
         </section>
 
         <section class="space-y-6">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-semibold">Les cadeaux des autres membres</h2>
-                    <p class="text-sm text-stone-500">Indique directement ici ce que tu as acheté pour éviter les doublons.</p>
+                    <p class="text-sm text-base-content/60">Indique directement ici ce que tu as acheté pour éviter les doublons.</p>
                 </div>
                 <div class="flex gap-2 text-xs">
-                    <button onclick={expandAll} class="rounded-lg border border-stone-300 px-3 py-1.5 text-stone-600 hover:bg-stone-100">
-                        Tout déplier
-                    </button>
-                    <button onclick={collapseAll} class="rounded-lg border border-stone-300 px-3 py-1.5 text-stone-600 hover:bg-stone-100">
-                        Tout replier
-                    </button>
+                    <button onclick={expandAll} class="btn btn-outline btn-xs">Tout déplier</button>
+                    <button onclick={collapseAll} class="btn btn-outline btn-xs">Tout replier</button>
                 </div>
             </div>
 
             {#each members as member (member.id)}
-                <div class="rounded-2xl bg-white p-5 shadow">
-                    <button onclick={() => toggleMember(member.id)} class="flex w-full items-center justify-between text-left">
-                        <h3 class="font-semibold text-red-800">{member.name}</h3>
-                        <span class="text-xs text-stone-500">{collapsed[member.id] ? 'Déplier ▸' : 'Replier ▾'}</span>
-                    </button>
-                    {#if !collapsed[member.id]}
-                        <ul class="mt-3 space-y-3">
-                            {#each member.gifts as gift (gift.id)}
-                                <li class="rounded-xl border border-stone-100 p-3">
-                                    <GiftCard {gift}>
-                                        {#snippet actions()}
-                                            {#if gift.status === 'purchased'}
-                                                <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800">
-                                                    Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
-                                                </span>
-                                                {#if gift.purchased_by === me?.id}
-                                                    <div class="mt-2">
-                                                        <button onclick={() => askUnmark(gift)} class="text-xs text-stone-500 hover:text-red-700">
-                                                            Annuler mon achat
-                                                        </button>
-                                                    </div>
+                <div class="card bg-base-100 shadow-sm">
+                    <div class="card-body p-5">
+                        <button onclick={() => toggleMember(member.id)} class="flex w-full items-center justify-between text-left">
+                            <h3 class="font-semibold text-primary">{member.name}</h3>
+                            <span class="text-xs text-base-content/50">{collapsed[member.id] ? 'Déplier ▸' : 'Replier ▾'}</span>
+                        </button>
+                        {#if !collapsed[member.id]}
+                            <ul class="mt-3 space-y-3">
+                                {#each member.gifts as gift (gift.id)}
+                                    <li class="rounded-box border border-base-300 bg-base-100 p-3">
+                                        <GiftCard {gift}>
+                                            {#snippet actions()}
+                                                {#if gift.status === 'purchased'}
+                                                    <span class="badge badge-soft badge-success">
+                                                        Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
+                                                    </span>
+                                                    {#if gift.purchased_by === me?.id}
+                                                        <div class="mt-2">
+                                                            <button onclick={() => askUnmark(gift)} class="btn btn-ghost btn-xs">
+                                                                Annuler mon achat
+                                                            </button>
+                                                        </div>
+                                                    {/if}
+                                                {:else}
+                                                    <button
+                                                        onclick={() => markPurchased(gift)}
+                                                        class="btn btn-primary btn-xs"
+                                                    >
+                                                        Je m'occupe de cette idée
+                                                    </button>
                                                 {/if}
-                                            {:else}
-                                                <button
-                                                    onclick={() => markPurchased(gift)}
-                                                    class="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
-                                                >
-                                                    Je m'occupe de cette idée
-                                                </button>
-                                            {/if}
-                                        {/snippet}
-                                    </GiftCard>
-                                </li>
-                            {:else}
-                                <li class="text-sm text-stone-500">{member.name} n'a aucune idée de cadeau disponible pour l'instant.</li>
-                            {/each}
-                        </ul>
-                    {/if}
+                                            {/snippet}
+                                        </GiftCard>
+                                    </li>
+                                {:else}
+                                    <li class="text-sm text-base-content/50">{member.name} n'a aucune idée de cadeau disponible pour l'instant.</li>
+                                {/each}
+                            </ul>
+                        {/if}
+                    </div>
                 </div>
             {/each}
         </section>

@@ -10,28 +10,30 @@
     const flash = $derived(page.flash ?? {});
 </script>
 
-<div class="min-h-screen bg-amber-50 text-stone-800 antialiased">
+<div class="min-h-screen bg-base-200 text-base-content antialiased">
     <main class="mx-auto max-w-3xl px-4 py-8">
         {#if user}
-            <header class="mb-6 flex items-center justify-between">
+            <header class="mb-6 flex items-center justify-between gap-4">
                 <div>
-                    <p class="text-sm text-stone-500">Bonjour <span class="font-semibold text-red-700">{user.name}</span></p>
-                    <nav class="mt-1 flex gap-3 text-sm">
-                        <Link href="/" viewTransition class="text-red-700 hover:underline">Accueil</Link>
-                        <Link href="/my-gifts" viewTransition class="text-red-700 hover:underline">Ma liste</Link>
+                    <p class="text-sm text-base-content/60">
+                        Bonjour <span class="font-semibold text-primary">{user.name}</span>
+                    </p>
+                    <nav class="mt-1 flex gap-1 text-sm">
+                        <Link href="/" viewTransition class="btn btn-ghost btn-sm">Accueil</Link>
+                        <Link href="/my-gifts" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
                         {#if user.is_admin}
-                            <Link href="/admin/members" viewTransition class="text-red-700 hover:underline">Administration</Link>
+                            <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration</Link>
                         {/if}
                     </nav>
                 </div>
-                <Link href="/logout" method="post" viewTransition as="button" class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100">
+                <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
                     Se déconnecter
                 </Link>
             </header>
         {/if}
 
         {#if typeof flash.message === 'string'}
-            <div class="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{flash.message}</div>
+            <div class="alert alert-success mb-4" role="status">{flash.message}</div>
         {/if}
 
         {@render children()}

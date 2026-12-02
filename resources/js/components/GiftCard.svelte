@@ -10,23 +10,23 @@
 <div class="flex items-start justify-between gap-4">
     <div>
         <p class="font-medium">{gift.name}</p>
-        <p class="text-xs text-stone-400">Ajouté le {formatDate(gift.created_at)}</p>
+        <p class="text-xs text-base-content/50">Ajouté le {formatDate(gift.created_at)}</p>
         {#if gift.description}
-            <p class="mt-1 text-sm text-stone-600">{gift.description}</p>
+            <p class="mt-1 text-sm text-base-content/70">{gift.description}</p>
         {/if}
         <div class="mt-2 flex flex-wrap gap-2 text-xs">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-1">
+            <span class="badge badge-soft badge-warning inline-flex items-center gap-1.5">
                 Envie
                 <Stars value={gift.desire_level} />
             </span>
             {#if gift.condition}
-                <span class="rounded-full bg-stone-100 px-2 py-1">{gift.condition}</span>
+                <span class="badge badge-soft">{gift.condition}</span>
             {/if}
             {#if gift.price}
-                <span class="rounded-full bg-stone-100 px-2 py-1">{gift.price}</span>
+                <span class="badge badge-soft">{gift.price}</span>
             {/if}
             {#if gift.url}
-                <a href={gift.url} target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-2 py-1 text-red-700 hover:underline">
+                <a href={gift.url} target="_blank" rel="noopener" class="badge badge-soft badge-primary hover:badge-primary-focus">
                     Voir le lien
                 </a>
             {/if}

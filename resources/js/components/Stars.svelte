@@ -6,21 +6,29 @@
     }: { value: number; interactive?: boolean; onSelect?: (level: number) => void } = $props();
 </script>
 
-<div class="flex items-center gap-0.5" role={interactive ? 'radiogroup' : undefined} aria-label="Niveau d'envie : {value}/5">
+<!-- Composant rating de DaisyUI : étoiles remplies jusqu'à la valeur, grises au-delà. -->
+<div class="rating rating-sm" role={interactive ? 'radiogroup' : undefined} aria-label="Niveau d'envie : {value}/5">
     {#each [1, 2, 3, 4, 5] as level (level)}
         {#if interactive}
-            <button
-                type="button"
-                role="radio"
-                aria-checked={level === value}
+            <input
+                type="radio"
+                name="desire-level"
+                value={level}
                 aria-label="{level}/5"
-                onclick={() => onSelect?.(level)}
-                class="text-xl leading-none transition-colors {level <= value ? 'text-amber-500' : 'text-stone-300'} hover:text-amber-400"
-            >
-                ★
-            </button>
+                class="mask mask-star bg-warning"
+                checked={level === value}
+                onchange={() => onSelect?.(level)}
+            />
         {:else}
-            <span class="text-sm leading-none {level <= value ? 'text-amber-500' : 'text-stone-300'}" aria-hidden="true">★</span>
+            <input
+                type="radio"
+                disabled
+                aria-label="{level}/5"
+                aria-hidden="true"
+                tabindex="-1"
+                class="mask mask-star bg-warning"
+                checked={level === value}
+            />
         {/if}
     {/each}
 </div>
