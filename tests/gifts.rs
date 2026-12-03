@@ -17,9 +17,27 @@ async fn the_dashboard_lists_other_members_gifts(app: Application) -> laravel::R
         .assert_inertia()
         .component("Dashboard")
         .has("members")
-        .has("my_available")
+        .has("my_gifts")
         .has("days_until_christmas")
         .satisfies("members.0.gifts.0.id", |id: i64| id == gift.id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_dashboard_lists_my_own_gifts_but_not_received_ones(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let mine = Gift::factory().for_(Gift::owner, &me).create().await?;
+    Gift::factory().for_(Gift::owner, &me).received().create().await?;
+
+    app.get("/")
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Dashboard")
+        .has_count("my_gifts", 1)
+        .satisfies("my_gifts.0.id", |id: i64| id == mine.id);
 
     Ok(())
 }

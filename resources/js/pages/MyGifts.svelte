@@ -57,14 +57,14 @@
 
     function askDelete(gift: Gift) {
         confirm = {
-            message: 'Supprimer ce cadeau ?',
+            message: 'Supprimer ce souhait ?',
             action: () => router.delete(`/gifts/${gift.id}`, { viewTransition: true }),
         };
     }
 
     function askReceived(gift: Gift) {
         confirm = {
-            message: 'Confirmer que tu as bien reçu ce cadeau ?',
+            message: 'Confirmer que tu as bien reçu ce souhait ?',
             action: () => router.post(`/gifts/${gift.id}/received`, {}, { viewTransition: true, onSuccess: () => window.dispatchEvent(new Event('confetti')) }),
         };
     }
@@ -77,12 +77,12 @@
 <AppLayout>
     <div class="space-y-8">
         <header>
-            <h1 class="text-2xl font-bold text-primary">Ma liste de cadeaux</h1>
+            <h1 class="text-2xl font-bold text-primary">Ma liste de souhaits</h1>
         </header>
 
         <section class="card bg-base-100 shadow-sm">
             <div class="card-body p-6">
-                <h2 class="card-title">{editingId ? 'Modifier le cadeau' : 'Ajouter un cadeau'}</h2>
+                <h2 class="card-title">{editingId ? 'Modifier le souhait' : 'Ajouter un souhait'}</h2>
                 <form onsubmit={submit} class="mt-4 space-y-4">
                     <div>
                         <label for="name" class="label">
@@ -171,7 +171,7 @@
                     </li>
                 {:else}
                     <li class="card bg-base-100 p-5 text-sm text-base-content/50 shadow-sm">
-                        Aucune idée pour l'instant. Ajoute ton premier cadeau ci-dessus.
+                        Aucune idée pour l'instant. Ajoute ton premier souhait ci-dessus.
                     </li>
                 {/each}
             </ul>

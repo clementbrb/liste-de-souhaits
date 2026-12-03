@@ -7,7 +7,7 @@ use laravel::time::Timestamp;
 use crate::models::{Gift, Status, User};
 
 pub async fn mark_purchased(user: Authenticated<User>, gift: Gift) -> laravel::Result<Redirect> {
-    // On ne peut pas acheter son propre cadeau.
+    // On ne peut pas acheter son propre souhait.
     laravel::abort_if(gift.user_id == user.id, 403)?;
 
     let mut gift = Gift::query()
@@ -22,7 +22,7 @@ pub async fn mark_purchased(user: Authenticated<User>, gift: Gift) -> laravel::R
     })
     .await?;
 
-    inertia::flash("message", "Cadeau noté comme acheté.")?;
+    inertia::flash("message", "Souhait noté comme acheté.")?;
 
     Ok(Redirect::back())
 }
@@ -40,7 +40,7 @@ pub async fn unmark_purchased(user: Authenticated<User>, gift: Gift) -> laravel:
     })
     .await?;
 
-    inertia::flash("message", "Cadeau remis comme disponible.")?;
+    inertia::flash("message", "Souhait remis comme disponible.")?;
 
     Ok(Redirect::back())
 }

@@ -28,9 +28,9 @@ pub struct GiftRemovedByOwner {
 impl GiftRemovedByOwner {
     fn mail(&self, _user: &User) -> Message {
         Message::new()
-            .subject("Un cadeau que tu avais acheté a été retiré de la liste")
+            .subject("Un souhait que tu avais acheté a été retiré de la liste")
             .text(format!(
-                "{} a supprimé le cadeau « {} » de sa liste. Tu n'as donc plus besoin de l'acheter.",
+                "{} a supprimé le souhait « {} » de sa liste. Tu n'as donc plus besoin de l'acheter.",
                 self.owner_name, self.gift_name
             ))
     }

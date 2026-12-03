@@ -24,7 +24,7 @@
 
     function askUnmark(gift: Gift) {
         confirm = {
-            message: 'Remettre ce cadeau comme non acheté ?',
+            message: 'Remettre ce souhait comme non acheté ?',
             action: () => router.post(`/gifts/${gift.id}/unpurchased`, {}, { viewTransition: true }),
         };
     }
@@ -71,7 +71,7 @@
                 </li>
             {:else}
                 <li class="card bg-base-100 p-5 text-sm text-base-content/50 shadow-sm">
-                    {member.name} n'a aucune idée de cadeau disponible pour l'instant.
+                    {member.name} n'a aucun souhait disponible pour l'instant.
                 </li>
             {/each}
         </ul>

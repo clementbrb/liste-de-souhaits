@@ -81,7 +81,7 @@ pub async fn store(user: Authenticated<User>, Valid(form): Valid<GiftForm>) -> l
     })
     .await?;
 
-    inertia::flash("message", "Cadeau ajouté à ta liste.")?;
+    inertia::flash("message", "Souhait ajouté à ta liste.")?;
 
     Ok(redirect!(show))
 }
@@ -101,7 +101,7 @@ pub async fn update(user: Authenticated<User>, gift: Gift, Valid(form): Valid<Gi
     })
     .await?;
 
-    inertia::flash("message", "Cadeau modifié.")?;
+    inertia::flash("message", "Souhait modifié.")?;
 
     Ok(redirect!(show))
 }
@@ -109,7 +109,7 @@ pub async fn update(user: Authenticated<User>, gift: Gift, Valid(form): Valid<Gi
 pub async fn destroy(user: Authenticated<User>, gift: Gift) -> laravel::Result<Redirect> {
     laravel::abort_unless(gift.user_id == user.id, 404)?;
 
-    // Si quelqu'un avait déjà acheté ce cadeau, on le prévient que l'achat est inutile.
+    // Si quelqu'un avait déjà acheté ce souhait, on le prévient que l'achat est inutile.
     if gift.is_purchased()
         && let Some(purchaser_id) = gift.purchased_by
         && let Some(purchaser) = User::find(purchaser_id).await?
@@ -124,7 +124,7 @@ pub async fn destroy(user: Authenticated<User>, gift: Gift) -> laravel::Result<R
 
     gift.delete().await?;
 
-    inertia::flash("message", "Cadeau supprimé.")?;
+    inertia::flash("message", "Souhait supprimé.")?;
 
     Ok(redirect!(show))
 }
@@ -143,7 +143,7 @@ pub async fn mark_received(user: Authenticated<User>, gift: Gift) -> laravel::Re
     })
     .await?;
 
-    inertia::flash("message", "Cadeau marqué comme reçu. Merci !")?;
+    inertia::flash("message", "Souhait marqué comme reçu. Merci !")?;
 
     Ok(redirect!(show))
 }

@@ -21,13 +21,19 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
 
     members.sort_by(|a, b| a.name.cmp(&b.name));
 
-    let my_available = user.gifts().filter(Gift::status.eq(Status::Available)).count().await?;
+    let my_gifts = user
+        .gifts()
+        .filter(Gift::status.ne(Status::Received))
+        .with(Gift::purchaser)
+        .order_by(Gift::created_at.desc())
+        .get()
+        .await?;
 
     Ok(inertia::render(
         "Dashboard",
         props! {
             members,
-            my_available,
+            my_gifts,
             days_until_christmas => christmas::days_until_next_christmas(),
         },
     ))

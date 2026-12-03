@@ -8,11 +8,11 @@
 
     interface Props {
         members: Member[];
-        my_available: number;
+        my_gifts: Gift[];
         days_until_christmas: number;
     }
 
-    let { members, my_available, days_until_christmas }: Props = $props();
+    let { members, my_gifts, days_until_christmas }: Props = $props();
 
     const page = usePage<SharedProps>();
     const me = $derived(page.props.auth?.user);
@@ -38,7 +38,7 @@
 
     function askUnmark(gift: Gift) {
         confirm = {
-            message: 'Remettre ce cadeau comme non acheté ?',
+            message: 'Remettre ce souhait comme non acheté ?',
             action: () => router.post(`/gifts/${gift.id}/unpurchased`, {}, { viewTransition: true }),
         };
     }
@@ -62,18 +62,37 @@
 
         <section class="card bg-base-100 shadow-sm">
             <div class="card-body p-6">
-                <h2 class="card-title">Ma liste</h2>
-                <p class="text-sm text-base-content/70">{my_available} idée(s) de cadeaux sur ta liste.</p>
-                <div class="card-actions mt-2">
-                    <Link href="/my-gifts" viewTransition class="btn btn-primary btn-sm">Gérer ma liste de cadeaux</Link>
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="card-title">Ma liste</h2>
+                        <p class="text-sm text-base-content/70">{my_gifts.length} souhait(s) sur ta liste.</p>
+                    </div>
+                    <Link href="/my-gifts" viewTransition class="btn btn-primary btn-sm">Gérer ma liste</Link>
                 </div>
+                <ul class="mt-4 space-y-3">
+                    {#each my_gifts as gift (gift.id)}
+                        <li class="rounded-box border border-base-300 bg-base-100 p-3">
+                            <GiftCard {gift}>
+                                {#snippet actions()}
+                                    {#if gift.status === 'purchased'}
+                                        <span class="badge badge-soft badge-success">
+                                            Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
+                                        </span>
+                                    {/if}
+                                {/snippet}
+                            </GiftCard>
+                        </li>
+                    {:else}
+                        <li class="text-sm text-base-content/50">Aucun souhait pour l'instant. Ajoute-en un via « Gérer ma liste ».</li>
+                    {/each}
+                </ul>
             </div>
         </section>
 
         <section class="space-y-6">
             <div class="flex items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-lg font-semibold">Les cadeaux des autres membres</h2>
+                    <h2 class="text-lg font-semibold">Les souhaits des autres membres</h2>
                     <p class="text-sm text-base-content/60">Indique directement ici ce que tu as acheté pour éviter les doublons.</p>
                 </div>
                 <div class="flex gap-2 text-xs">
@@ -117,7 +136,7 @@
                                         </GiftCard>
                                     </li>
                                 {:else}
-                                    <li class="text-sm text-base-content/50">{member.name} n'a aucune idée de cadeau disponible pour l'instant.</li>
+                                    <li class="text-sm text-base-content/50">{member.name} n'a aucun souhait disponible pour l'instant.</li>
                                 {/each}
                             </ul>
                         {/if}
