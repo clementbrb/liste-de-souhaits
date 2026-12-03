@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { Link, usePage } from '@inertiajs/svelte';
-    import type { Snippet } from 'svelte';
+    import {Link, usePage} from '@inertiajs/svelte';
+    import type {Snippet} from 'svelte';
     import ThemeSwitcher from '@/components/ThemeSwitcher.svelte';
-    import type { SharedProps } from '@/types';
+    import type {SharedProps} from '@/types';
 
-    let { children }: { children: Snippet } = $props();
+    let {children}: { children: Snippet } = $props();
 
     const page = usePage<SharedProps>();
     const name = $derived(page.props.name);
@@ -18,10 +18,8 @@
         {#if user}
             <header class="mb-6 flex items-center justify-between gap-4">
                 <div>
-                    <p class="text-lg font-bold text-primary">{name}</p>
-                    {#if subtitle}
-                        <p class="text-xs text-base-content/60">{subtitle}</p>
-                    {/if}
+                    <p class="text-xl font-bold text-primary">{name}</p>
+
                     <p class="mt-1 text-sm text-base-content/60">
                         Bonjour <span class="font-semibold text-primary">{user.name}</span>
                     </p>
@@ -29,12 +27,16 @@
                         <Link href="/" viewTransition class="btn btn-ghost btn-sm">Accueil</Link>
                         <Link href="/my-gifts" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
                         {#if user.is_admin}
-                            <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration</Link>
+                            <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration
+                            </Link>
                         {/if}
                     </nav>
                 </div>
                 <div class="flex items-center gap-2">
-                    <ThemeSwitcher />
+                    {#if subtitle}
+                        <p class="text-lg font-bold text-primary/60">{subtitle}</p>
+                    {/if}
+                    <ThemeSwitcher/>
                     <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
                         Se déconnecter
                     </Link>
