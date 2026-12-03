@@ -1,6 +1,7 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 
+use crate::config::branding::Branding;
 use crate::models::User;
 
 pub struct HandleInertiaRequests;
@@ -11,6 +12,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
+            subtitle => laravel::config().section::<Branding>().subtitle.clone(),
             "auth.user" => user,
         })
     }

@@ -7,6 +7,8 @@
     let { children }: { children: Snippet } = $props();
 
     const page = usePage<SharedProps>();
+    const name = $derived(page.props.name);
+    const subtitle = $derived(page.props.subtitle);
     const user = $derived(page.props.auth?.user ?? null);
     const flash = $derived(page.flash ?? {});
 </script>
@@ -16,7 +18,11 @@
         {#if user}
             <header class="mb-6 flex items-center justify-between gap-4">
                 <div>
-                    <p class="text-sm text-base-content/60">
+                    <p class="text-lg font-bold text-primary">{name}</p>
+                    {#if subtitle}
+                        <p class="text-xs text-base-content/60">{subtitle}</p>
+                    {/if}
+                    <p class="mt-1 text-sm text-base-content/60">
                         Bonjour <span class="font-semibold text-primary">{user.name}</span>
                     </p>
                     <nav class="mt-1 flex gap-1 text-sm">

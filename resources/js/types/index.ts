@@ -36,5 +36,6 @@ export interface Member extends User {
 
 export interface SharedProps extends PageProps {
     name: string;
+    subtitle: string | null;
     auth: { user: User | null };
 }
