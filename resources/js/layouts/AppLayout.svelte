@@ -32,14 +32,16 @@
                         {/if}
                     </nav>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-col items-end gap-2">
                     {#if subtitle}
                         <p class="text-lg font-bold text-primary/60">{subtitle}</p>
                     {/if}
-                    <ThemeSwitcher/>
-                    <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
-                        Se déconnecter
-                    </Link>
+                    <div class="flex items-center gap-2">
+                        <ThemeSwitcher/>
+                        <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
+                            Se déconnecter
+                        </Link>
+                    </div>
                 </div>
             </header>
         {/if}
