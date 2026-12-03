@@ -10,9 +10,10 @@
         gift: Gift;
         messages: ChatMessage[];
         is_initiator: boolean;
+        contact_name: string | null;
     }
 
-    let { conversation_id, gift, messages, is_initiator }: Props = $props();
+    let { conversation_id, gift, messages, is_initiator, contact_name }: Props = $props();
 
     const form = useForm({ body: '' });
 
@@ -36,6 +37,9 @@
         <header>
             <Link href={backHref} viewTransition class="btn btn-ghost btn-sm">← Retour</Link>
             <h1 class="mt-2 text-2xl font-bold text-primary">Conversation à propos de « {gift.name} »</h1>
+            {#if contact_name}
+                <p class="mt-1 text-sm text-base-content/60">avec <span class="font-semibold text-primary">{contact_name}</span></p>
+            {/if}
         </header>
 
         {#if is_initiator}
@@ -50,17 +54,15 @@
             </div>
         </section>
 
-        <section class="space-y-3">
+        <section class="space-y-1">
             {#each messages as message (message.id)}
-                <div class="flex flex-col {message.from_me ? 'items-end' : 'items-start'}">
-                    <p class="text-xs text-base-content/50">{message.sender_name} — {formatDate(message.created_at)}</p>
-                    <div class="mt-1 max-w-[80%] rounded-box px-4 py-2 {message.from_me ? 'bg-primary text-primary-content' : 'bg-base-300'}">
-                        <p class="whitespace-pre-wrap text-sm">{message.body}</p>
+                <div class="chat {message.from_me ? 'chat-end' : 'chat-start'}">
+                    <div class="chat-header">{message.sender_name} — {formatDate(message.created_at)}</div>
+                    <div class="chat-bubble {message.from_me ? 'chat-bubble-primary' : ''}">
+                        <p class="whitespace-pre-wrap">{message.body}</p>
                     </div>
                     {#if message.from_me}
-                        <span class="badge badge-soft mt-1 {message.status === 'read' ? 'badge-success' : ''}">
-                            {message.status === 'read' ? 'Lu' : 'Envoyé'}
-                        </span>
+                        <div class="chat-footer opacity-60">{message.status === 'read' ? 'Lu' : 'Envoyé'}</div>
                     {/if}
                 </div>
             {:else}
