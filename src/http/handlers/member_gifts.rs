@@ -12,6 +12,7 @@ pub async fn show(Authenticated(me): Authenticated<User>, user: User) -> laravel
         .gifts()
         .filter(Gift::status.ne(Status::Received))
         .with(Gift::purchaser)
+        .with(Gift::conversation)
         .order_by(Gift::desire_level.desc())
         .order_by(Gift::created_at.desc())
         .get()

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { router, usePage } from '@inertiajs/svelte';
+    import { Link, router, usePage } from '@inertiajs/svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
@@ -70,9 +70,15 @@
                                     </div>
                                 {/if}
                                 <div class="mt-2">
-                                    <button onclick={() => askChat(gift)} class="btn btn-ghost btn-xs">
-                                        Discuter anonymement de ce souhait
-                                    </button>
+                                    {#if gift.conversation}
+                                        <Link href={`/conversations/${gift.conversation.id}`} viewTransition class="btn btn-soft btn-secondary btn-xs">
+                                            Discussion en cours
+                                        </Link>
+                                    {:else}
+                                        <button onclick={() => askChat(gift)} class="btn btn-ghost btn-xs">
+                                            Discuter anonymement de ce souhait
+                                        </button>
+                                    {/if}
                                 </div>
                             {/snippet}
                         </GiftCard>
