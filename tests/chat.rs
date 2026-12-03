@@ -134,6 +134,27 @@ async fn viewing_a_conversation_marks_incoming_messages_as_read(app: Application
 }
 
 #[laravel::test]
+async fn the_initiator_sees_the_contacted_member_name_but_the_owner_does_not(app: Application) -> laravel::Result<()> {
+    let (me, owner, _gift, conversation) = chat_setup().await?;
+
+    app.get(format!("/conversations/{}", conversation.id))
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .satisfies("contact_name", |name: String| name == owner.name);
+
+    app.get(format!("/conversations/{}", conversation.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("contact_name", serde_json::Value::Null);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_third_member_cannot_post_in_a_conversation(app: Application) -> laravel::Result<()> {
     let (_me, _owner, _gift, conversation) = chat_setup().await?;
     let third = User::factory().create().await?;

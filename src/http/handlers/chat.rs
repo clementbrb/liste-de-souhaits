@@ -63,6 +63,14 @@ pub async fn show(user: Authenticated<User>, conversation: Conversation) -> lara
     let is_owner = conversation.gift.user_id == user.id;
     laravel::abort_unless(is_initiator || is_owner, 404)?;
 
+    // Celui qui lance le chat voit le nom du membre contacté ;
+    // le propriétaire du souhait garde l'expéditeur anonyme.
+    let contact_name = if is_initiator {
+        Some(User::find_or_fail(conversation.gift.user_id).await?.name)
+    } else {
+        None
+    };
+
     // Ouvrir la conversation marque comme lus les messages reçus.
     update!(Message::query().filter(
         Message::conversation_id.eq(conversation.id)
@@ -109,6 +117,7 @@ pub async fn show(user: Authenticated<User>, conversation: Conversation) -> lara
             gift => &*conversation.gift,
             messages => views,
             is_initiator,
+            contact_name,
         },
     ))
 }
