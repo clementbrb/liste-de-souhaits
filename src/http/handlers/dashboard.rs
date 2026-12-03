@@ -21,13 +21,18 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
 
     members.sort_by(|a, b| a.name.cmp(&b.name));
 
-    let my_gifts = user
+    // On ne divulgue aucun achat sur ses propres souhaits.
+    let mut my_gifts = user
         .gifts()
         .filter(Gift::status.ne(Status::Received))
-        .with(Gift::purchaser)
         .order_by(Gift::created_at.desc())
         .get()
         .await?;
+
+    for gift in &mut my_gifts {
+        gift.purchased_by = None;
+        gift.purchased_at = None;
+    }
 
     Ok(inertia::render(
         "Dashboard",

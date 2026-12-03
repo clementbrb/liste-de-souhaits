@@ -43,6 +43,30 @@ async fn the_dashboard_lists_my_own_gifts_but_not_received_ones(app: Application
 }
 
 #[laravel::test]
+async fn the_dashboard_never_reveals_who_purchased_my_own_gifts(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let buyer = User::factory().create().await?;
+    Gift::factory()
+        .for_(Gift::owner, &me)
+        .purchased_by(&buyer)
+        .create()
+        .await?;
+
+    app.get("/")
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Dashboard")
+        .has_count("my_gifts", 1)
+        .satisfies("my_gifts.0.purchased_by", |purchased_by: serde_json::Value| purchased_by.is_null())
+        .satisfies("my_gifts.0.purchased_at", |purchased_at: serde_json::Value| purchased_at.is_null())
+        .missing("my_gifts.0.purchaser");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn received_gifts_are_hidden_from_the_dashboard(app: Application) -> laravel::Result<()> {
     let me = User::factory().create().await?;
     let other = User::factory().create().await?;

@@ -72,15 +72,7 @@
                 <ul class="mt-4 space-y-3">
                     {#each my_gifts as gift (gift.id)}
                         <li class="rounded-box border border-base-300 bg-base-100 p-3">
-                            <GiftCard {gift}>
-                                {#snippet actions()}
-                                    {#if gift.status === 'purchased'}
-                                        <span class="badge badge-soft badge-success">
-                                            Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
-                                        </span>
-                                    {/if}
-                                {/snippet}
-                            </GiftCard>
+                            <GiftCard {gift} />
                         </li>
                     {:else}
                         <li class="text-sm text-base-content/50">Aucun souhait pour l'instant. Ajoute-en un via « Gérer ma liste ».</li>
