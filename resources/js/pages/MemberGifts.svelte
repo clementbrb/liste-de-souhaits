@@ -28,6 +28,10 @@
             action: () => router.post(`/gifts/${gift.id}/unpurchased`, {}, { viewTransition: true }),
         };
     }
+
+    function askChat(gift: Gift) {
+        router.post(`/gifts/${gift.id}/chat`, {}, { viewTransition: true });
+    }
 </script>
 
 <svelte:head>
@@ -65,6 +69,11 @@
                                         </button>
                                     </div>
                                 {/if}
+                                <div class="mt-2">
+                                    <button onclick={() => askChat(gift)} class="btn btn-ghost btn-xs">
+                                        Discuter anonymement de ce souhait
+                                    </button>
+                                </div>
                             {/snippet}
                         </GiftCard>
                     </div>

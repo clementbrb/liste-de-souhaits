@@ -1,9 +1,9 @@
-use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, HasOne, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::User;
+use crate::models::{Conversation, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -41,6 +41,8 @@ pub struct Gift {
     pub owner: BelongsTo<User>,
     #[belongs_to(foreign_key = "purchased_by")]
     pub purchaser: BelongsTo<Option<User>>,
+    #[has_one]
+    pub conversation: HasOne<Option<Conversation>>,
 }
 
 impl Gift {

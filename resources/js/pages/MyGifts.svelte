@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { router, useForm } from '@inertiajs/svelte';
+    import { Link, router, useForm } from '@inertiajs/svelte';
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
@@ -161,6 +161,11 @@
                                             <button onclick={() => edit(gift)} class="btn btn-ghost btn-xs">Modifier</button>
                                             <button onclick={() => askDelete(gift)} class="btn btn-ghost btn-xs text-error">Supprimer</button>
                                         </div>
+                                        {#if gift.conversation}
+                                            <Link href={`/conversations/${gift.conversation.id}`} viewTransition class="btn btn-ghost btn-xs">
+                                                Ouvrir la conversation
+                                            </Link>
+                                        {/if}
                                         <button onclick={() => askReceived(gift)} class="btn btn-secondary btn-xs">
                                             Reçu, merci !
                                         </button>

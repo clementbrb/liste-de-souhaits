@@ -28,6 +28,16 @@ export interface Gift {
     created_at: string;
     updated_at: string;
     purchaser?: User | null;
+    conversation?: { id: number } | null;
+}
+
+export interface ChatMessage {
+    id: number;
+    body: string;
+    from_me: boolean;
+    sender_name: string;
+    status: 'sent' | 'read';
+    created_at: string;
 }
 
 export interface Member extends User {

@@ -35,3 +35,49 @@ impl GiftRemovedByOwner {
             ))
     }
 }
+
+pub struct NewChatMessage {
+    pub gift_name: String,
+    pub url: String,
+}
+
+#[notification]
+impl NewChatMessage {
+    fn mail(&self, _user: &User) -> Message {
+        Message::new()
+            .subject("Un membre de la famille cherche à te contacter anonymement")
+            .text(format!(
+                "Quelqu'un souhaite discuter de ton souhait « {} » sans que tu saches qui c'est.\n\nOuvre la conversation : {}\n\nRappel : la personne qui te contacte compte sur ton anonymat, ne lui donne aucun indice sur son identité.",
+                self.gift_name, self.url
+            ))
+    }
+}
+
+pub struct RecapItem {
+    pub gift_name: String,
+    pub url: String,
+}
+
+pub struct UnreadMessagesRecap {
+    pub items: Vec<RecapItem>,
+}
+
+#[notification]
+impl UnreadMessagesRecap {
+    fn mail(&self, _user: &User) -> Message {
+        let lines = self
+            .items
+            .iter()
+            .map(|item| format!("- « {} » : {}", item.gift_name, item.url))
+            .collect::<Vec<_>>()
+            .join("\n");
+
+        Message::new()
+            .subject("Récapitulatif de tes messages en attente")
+            .text(format!(
+                "Tu as {} message(s) non lu(s) sur tes conversations anonymes :\n\n{}",
+                self.items.len(),
+                lines
+            ))
+    }
+}
