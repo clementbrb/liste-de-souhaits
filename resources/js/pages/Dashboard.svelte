@@ -65,7 +65,7 @@
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h2 class="card-title">Ma liste</h2>
-                        <p class="text-sm text-base-content/70">{my_gifts.length} souhait(s) sur ta liste.</p>
+                        <p class="text-sm text-base-content/70">{my_gifts.length} {my_gifts.length > 1 ? 'souhaits' : 'souhait'} sur ta liste.</p>
                     </div>
                     <Link href="/my-gifts" viewTransition class="btn btn-primary btn-sm">Gérer ma liste</Link>
                 </div>
