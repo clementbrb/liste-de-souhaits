@@ -16,26 +16,27 @@
 <div class="min-h-screen bg-base-200 text-base-content antialiased">
     <main class="mx-auto max-w-3xl px-4 py-8">
         {#if user}
-            <header class="mb-6 flex items-center justify-between gap-4">
-                <div>
+            <header class="mb-6 space-y-2">
+                <div class="flex items-center justify-between gap-4">
                     <p class="text-xl font-bold text-primary">{name}</p>
-
-                    <p class="mt-1 text-sm text-base-content/60">
-                        Bonjour <span class="font-semibold text-primary">{user.name}</span>
-                    </p>
-                    <nav class="mt-1 flex gap-1 text-sm">
-                        <Link href="/" viewTransition class="btn btn-ghost btn-sm">Accueil</Link>
-                        <Link href="/my-gifts" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
-                        {#if user.is_admin}
-                            <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration
-                            </Link>
-                        {/if}
-                    </nav>
-                </div>
-                <div class="flex flex-col items-end gap-2">
                     {#if subtitle}
                         <p class="text-lg font-bold text-primary/60">{subtitle}</p>
                     {/if}
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-sm text-base-content/60">
+                            Bonjour <span class="font-semibold text-primary">{user.name}</span>
+                        </p>
+                        <nav class="mt-1 flex gap-1 text-sm">
+                            <Link href="/" viewTransition class="btn btn-ghost btn-sm">Accueil</Link>
+                            <Link href="/my-gifts" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
+                            {#if user.is_admin}
+                                <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration
+                                </Link>
+                            {/if}
+                        </nav>
+                    </div>
                     <div class="flex items-center gap-2">
                         <ThemeSwitcher/>
                         <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
