@@ -18,7 +18,10 @@
         {#if user}
             <header class="mb-6 space-y-2">
                 <div class="flex items-center justify-between gap-4">
-                    <p class="text-xl font-bold text-primary">{name}</p>
+                    <div class="flex items-center gap-2">
+                        <img src="/favicon.svg" alt="" class="size-7" />
+                        <p class="text-xl font-bold text-primary">{name}</p>
+                    </div>
                     {#if subtitle}
                         <p class="text-lg font-bold text-primary/60">{subtitle}</p>
                     {/if}
