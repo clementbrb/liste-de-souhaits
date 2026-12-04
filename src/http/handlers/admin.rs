@@ -39,6 +39,7 @@ pub async fn store(Valid(form): Valid<MemberForm>) -> laravel::Result<Redirect> 
         name: &form.name,
         email: &form.email,
         is_admin: form.is_admin,
+        has_seen_tutorial: false,
         // Aucun mot de passe : la connexion se fait par lien magique.
         password: laravel::str::random(32),
     })

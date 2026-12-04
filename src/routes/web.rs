@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::ValidateSignature;
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, chat, dashboard, gifts, member_gifts, my_gifts};
+use crate::http::handlers::{admin, auth, chat, dashboard, gifts, member_gifts, my_gifts, tutorial};
 use crate::http::middleware::ensure_user_is_admin;
 
 pub fn routes(route: &mut Router) {
@@ -28,6 +28,8 @@ pub fn routes(route: &mut Router) {
         route.post("/gifts/{gift}/purchased", gifts::mark_purchased);
         route.post("/gifts/{gift}/unpurchased", gifts::unmark_purchased);
         route.post("/gifts/{gift}/chat", chat::start);
+
+        route.post("/tutorial/seen", tutorial::mark_seen);
 
         route.get("/conversations/{conversation}", chat::show);
         route.post("/conversations/{conversation}/messages", chat::store);

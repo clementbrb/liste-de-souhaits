@@ -14,6 +14,7 @@ pub struct User {
     pub name: String,
     pub email: String,
     pub is_admin: bool,
+    pub has_seen_tutorial: bool,
     #[serde(skip)]
     pub password: PasswordHash,
     #[serde(skip)]
@@ -42,6 +43,7 @@ impl UserFactory {
             name: fake.name(),
             email: fake.unique().email(),
             is_admin: false,
+            has_seen_tutorial: false,
             password: "password",
         })
     }

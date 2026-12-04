@@ -59,6 +59,7 @@ pub async fn database() -> laravel::Result<()> {
             name: admin_name(),
             is_admin: true,
             password: laravel::str::random(32),
+            has_seen_tutorial: false,
             ..
         }),
     )
@@ -70,6 +71,7 @@ pub async fn database() -> laravel::Result<()> {
             name: "Papa",
             is_admin: false,
             password: laravel::str::random(32),
+            has_seen_tutorial: false,
             ..
         }),
     )
@@ -81,6 +83,7 @@ pub async fn database() -> laravel::Result<()> {
             name: "Maman",
             is_admin: false,
             password: laravel::str::random(32),
+            has_seen_tutorial: false,
             ..
         }),
     )
@@ -92,6 +95,7 @@ pub async fn database() -> laravel::Result<()> {
             name: "Fiston",
             is_admin: false,
             password: laravel::str::random(32),
+            has_seen_tutorial: false,
             ..
         }),
     )
@@ -103,6 +107,7 @@ pub async fn database() -> laravel::Result<()> {
             name: "Tata",
             is_admin: false,
             password: laravel::str::random(32),
+            has_seen_tutorial: false,
             ..
         }),
     )

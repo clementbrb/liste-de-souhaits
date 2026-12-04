@@ -5,6 +5,7 @@ export interface User {
     name: string;
     email: string;
     is_admin: boolean;
+    has_seen_tutorial: boolean;
     created_at: string;
     updated_at: string;
 }

@@ -98,7 +98,7 @@
             <h1 class="text-2xl font-bold text-primary">Ma liste de souhaits</h1>
         </header>
 
-        <section class="card bg-base-100 shadow-sm">
+        <section id="tour-add-form" class="card bg-base-100 shadow-sm">
             <div class="card-body p-6">
                 <h2 class="card-title">{editingId ? 'Modifier le souhait' : 'Ajouter un souhait'}</h2>
                 <form onsubmit={submit} class="mt-4 space-y-4">
@@ -144,7 +144,7 @@
                             </select>
                             {#if form.errors.condition}<span class="text-sm text-error">{form.errors.condition}</span>{/if}
                         </div>
-                        <div>
+                        <div id="tour-desire-level">
                             <span id="desire_level" class="label">
                                 <span class="label-text">Niveau d'envie * (1 à 5)</span>
                             </span>
@@ -166,7 +166,7 @@
             </div>
         </section>
 
-        <section>
+        <section id="tour-gifts-list">
             <h2 class="text-lg font-semibold">Mes souhaits ({gifts.length})</h2>
             <ul class="mt-4 space-y-4">
                 {#each gifts as gift (gift.id)}

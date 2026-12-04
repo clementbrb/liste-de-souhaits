@@ -17,6 +17,44 @@
     const page = usePage<SharedProps>();
     const me = $derived(page.props.auth?.user);
 
+    // Pendant le tutoriel, si aucun membre n'a encore de souhait, on affiche des exemples fictifs.
+    const showDemo = $derived(me != null && !me.has_seen_tutorial && members.every((member) => member.gifts.length === 0));
+
+    const demoGifts: Gift[] = [
+        {
+            id: -1,
+            user_id: 0,
+            name: 'Un livre de recettes italiennes',
+            description: 'Édition récente, couverture rigide',
+            url: null,
+            condition: 'neuf',
+            price: '25 €',
+            desire_level: 4,
+            status: 'available',
+            purchased_by: null,
+            purchased_at: null,
+            received_at: null,
+            created_at: '2026-12-01T10:00:00.000Z',
+            updated_at: '2026-12-01T10:00:00.000Z',
+        },
+        {
+            id: -2,
+            user_id: 0,
+            name: 'Une paire de gants en laine',
+            description: 'Taille M, couleur bordeaux',
+            url: null,
+            condition: null,
+            price: '15-20 €',
+            desire_level: 5,
+            status: 'available',
+            purchased_by: null,
+            purchased_at: null,
+            received_at: null,
+            created_at: '2026-12-02T18:30:00.000Z',
+            updated_at: '2026-12-02T18:30:00.000Z',
+        },
+    ];
+
     let collapsed = $state<Record<number, boolean>>({});
     let confirm = $state<{ message: string; action: () => void } | null>(null);
 
@@ -64,14 +102,14 @@
             {/if}
         </section>
 
-        <section class="card bg-base-100 shadow-sm">
+        <section id="tour-my-list" class="card bg-base-100 shadow-sm">
             <div class="card-body p-6">
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h2 class="card-title">Ma liste</h2>
                         <p class="text-sm text-base-content/70">{my_gifts.length} {my_gifts.length > 1 ? 'souhaits' : 'souhait'} sur ta liste.</p>
                     </div>
-                    <Link href="/my-gifts" viewTransition class="btn btn-primary btn-sm">Gérer ma liste</Link>
+                    <Link href="/my-gifts" id="tour-manage-list" viewTransition class="btn btn-primary btn-sm">Gérer ma liste</Link>
                 </div>
                 <ul class="mt-4 space-y-3">
                     {#each my_gifts as gift (gift.id)}
@@ -86,7 +124,7 @@
         </section>
 
         <section class="space-y-6">
-            <div class="flex items-center justify-between gap-4">
+            <div id="tour-others" class="flex items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-semibold">Les souhaits des autres membres</h2>
                     <p class="text-sm text-base-content/60">Indique directement ici ce que tu as acheté pour éviter les doublons.</p>
@@ -150,6 +188,36 @@
                     </div>
                 </div>
             {/each}
+
+            {#if showDemo}
+                <div class="card bg-base-100 shadow-sm">
+                    <div class="card-body p-5">
+                        <h3 class="font-semibold text-primary">
+                            Exemples de souhaits
+                            <span class="badge badge-soft badge-accent badge-sm ml-1 align-middle">démo</span>
+                        </h3>
+                        <ul class="mt-3 space-y-3">
+                            {#each demoGifts as gift (gift.id)}
+                                <li class="rounded-box border border-dashed border-base-300 bg-base-100 p-3">
+                                    <GiftCard {gift}>
+                                        {#snippet actions()}
+                                            <div class="aura">
+                                                <button class="btn btn-xs" disabled>Je m'occupe de ce souhait</button>
+                                            </div>
+                                            <div class="mt-2">
+                                                <button class="btn btn-ghost btn-xs" disabled>Discuter anonymement de ce souhait</button>
+                                            </div>
+                                        {/snippet}
+                                    </GiftCard>
+                                </li>
+                            {/each}
+                        </ul>
+                        <p class="mt-2 text-xs text-base-content/50">
+                            Ces souhaits sont fictifs : ils disparaissent dès que les membres ajoutent les leurs.
+                        </p>
+                    </div>
+                </div>
+            {/if}
         </section>
     </div>
 </AppLayout>

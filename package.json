@@ -19,6 +19,7 @@
         "@tailwindcss/vite": "^4.3.3",
         "canvas-confetti": "^1.9.4",
         "daisyui": "^5.8.3",
+        "driver.js": "^1.14.0",
         "svelte": "^5.60.0",
         "tailwindcss": "^4.3.3",
         "typescript": "^5.9.3",

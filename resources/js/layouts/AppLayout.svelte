@@ -1,12 +1,15 @@
 <script lang="ts">
     import {Link, usePage} from '@inertiajs/svelte';
     import type {Snippet} from 'svelte';
+    import AppTour from '@/components/AppTour.svelte';
     import ThemeSwitcher from '@/components/ThemeSwitcher.svelte';
+    import { replayTour } from '@/lib/tour';
     import type {SharedProps} from '@/types';
 
     let {children}: { children: Snippet } = $props();
 
     const page = usePage<SharedProps>();
+    const component = $derived(page.component);
     const name = $derived(page.props.name);
     const subtitle = $derived(page.props.subtitle);
     const user = $derived(page.props.auth?.user ?? null);
@@ -33,7 +36,7 @@
                         </p>
                         <nav class="mt-1 flex gap-1 text-sm">
                             <Link href="/" viewTransition class="btn btn-ghost btn-sm">Accueil</Link>
-                            <Link href="/my-gifts" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
+                            <Link href="/my-gifts" id="tour-nav-my-list" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
                             {#if user.is_admin}
                                 <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration
                                 </Link>
@@ -42,6 +45,9 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <ThemeSwitcher/>
+                        <button onclick={() => replayTour(component)} class="btn btn-ghost btn-sm">
+                            Revoir le tutoriel
+                        </button>
                         <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
                             Se déconnecter
                         </Link>
@@ -56,4 +62,6 @@
 
         {@render children()}
     </main>
+
+    <AppTour />
 </div>
