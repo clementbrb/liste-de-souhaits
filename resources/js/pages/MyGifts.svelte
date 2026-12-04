@@ -8,9 +8,10 @@
 
     interface Props {
         gifts: Gift[];
+        received_gifts: Gift[];
     }
 
-    let { gifts }: Props = $props();
+    let { gifts, received_gifts }: Props = $props();
 
     const emptyForm = () => ({
         name: '',
@@ -185,6 +186,30 @@
                 {/each}
             </ul>
         </section>
+
+        {#if received_gifts.length > 0}
+            <section class="collapse collapse-arrow bg-base-100 shadow-sm">
+                <input type="checkbox" />
+                <h2 class="collapse-title text-lg font-semibold">Déjà reçus ({received_gifts.length})</h2>
+                <div class="collapse-content">
+                    <ul class="space-y-3">
+                        {#each received_gifts as gift (gift.id)}
+                            <li class="rounded-box border border-base-300 p-3">
+                                <GiftCard {gift}>
+                                    {#snippet actions()}
+                                        {#if gift.conversation}
+                                            <Link href={`/conversations/${gift.conversation.id}`} viewTransition class="btn btn-ghost btn-xs">
+                                                Ouvrir la conversation
+                                            </Link>
+                                        {/if}
+                                    {/snippet}
+                                </GiftCard>
+                            </li>
+                        {/each}
+                    </ul>
+                </div>
+            </section>
+        {/if}
     </div>
 </AppLayout>
 

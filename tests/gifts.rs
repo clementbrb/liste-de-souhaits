@@ -260,7 +260,7 @@ async fn my_page_never_reveals_that_a_wish_was_purchased(app: Application) -> la
 }
 
 #[laravel::test]
-async fn marking_a_gift_received_hides_it_from_the_list(app: Application) -> laravel::Result<()> {
+async fn marking_a_gift_received_moves_it_to_the_received_accordion(app: Application) -> laravel::Result<()> {
     let me = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
 
@@ -269,7 +269,8 @@ async fn marking_a_gift_received_hides_it_from_the_list(app: Application) -> lar
         .await
         .assert_inertia()
         .component("MyGifts")
-        .has_count("gifts", 1);
+        .has_count("gifts", 1)
+        .has_count("received_gifts", 0);
 
     app.post(format!("/gifts/{}/received", gift.id))
         .acting_as(&me)
@@ -284,7 +285,9 @@ async fn marking_a_gift_received_hides_it_from_the_list(app: Application) -> lar
         .acting_as(&me)
         .await
         .assert_inertia()
-        .has_count("gifts", 0);
+        .has_count("gifts", 0)
+        .has_count("received_gifts", 1)
+        .satisfies("received_gifts.0.id", |id: i64| id == gift.id);
 
     Ok(())
 }

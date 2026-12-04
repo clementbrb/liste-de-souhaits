@@ -72,7 +72,15 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
         gift.purchased_at = None;
     }
 
-    Ok(inertia::render("MyGifts", props! { gifts }))
+    let received_gifts = user
+        .gifts()
+        .filter(Gift::status.eq(Status::Received))
+        .with(Gift::conversation)
+        .order_by(Gift::received_at.desc())
+        .get()
+        .await?;
+
+    Ok(inertia::render("MyGifts", props! { gifts, received_gifts }))
 }
 
 pub async fn store(user: Authenticated<User>, Valid(form): Valid<GiftForm>) -> laravel::Result<Redirect> {
