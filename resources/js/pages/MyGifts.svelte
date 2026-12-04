@@ -76,6 +76,23 @@
 
 <AppLayout>
     <div class="space-y-8">
+        {#snippet giftActions(gift: Gift)}
+            <div class="flex shrink-0 flex-col items-end gap-2">
+                <div class="flex gap-2">
+                    <button onclick={() => edit(gift)} class="btn btn-ghost btn-xs">Modifier</button>
+                    <button onclick={() => askDelete(gift)} class="btn btn-ghost btn-xs text-error">Supprimer</button>
+                </div>
+                {#if gift.conversation}
+                    <Link href={`/conversations/${gift.conversation.id}`} viewTransition class="btn btn-ghost btn-xs">
+                        Ouvrir la conversation
+                    </Link>
+                {/if}
+                <button onclick={() => askReceived(gift)} class="btn btn-secondary btn-xs">
+                    Reçu, merci !
+                </button>
+            </div>
+        {/snippet}
+
         <header>
             <h1 class="text-2xl font-bold text-primary">Ma liste de souhaits</h1>
         </header>
@@ -156,20 +173,7 @@
                         <div class="card-body p-5">
                             <GiftCard {gift}>
                                 {#snippet actions()}
-                                    <div class="flex shrink-0 flex-col items-end gap-2">
-                                        <div class="flex gap-2">
-                                            <button onclick={() => edit(gift)} class="btn btn-ghost btn-xs">Modifier</button>
-                                            <button onclick={() => askDelete(gift)} class="btn btn-ghost btn-xs text-error">Supprimer</button>
-                                        </div>
-                                        {#if gift.conversation}
-                                            <Link href={`/conversations/${gift.conversation.id}`} viewTransition class="btn btn-ghost btn-xs">
-                                                Ouvrir la conversation
-                                            </Link>
-                                        {/if}
-                                        <button onclick={() => askReceived(gift)} class="btn btn-secondary btn-xs">
-                                            Reçu, merci !
-                                        </button>
-                                    </div>
+                                    {@render giftActions(gift)}
                                 {/snippet}
                             </GiftCard>
                         </div>

@@ -58,14 +58,19 @@ impl GiftForm {
 }
 
 pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
-    let gifts = user
+    // On ne divulgue aucun achat : les souhaits achetés restent indiscernables des autres.
+    let mut gifts = user
         .gifts()
         .filter(Gift::status.ne(Status::Received))
-        .with(Gift::purchaser)
         .with(Gift::conversation)
         .order_by(Gift::created_at.desc())
         .get()
         .await?;
+
+    for gift in &mut gifts {
+        gift.purchased_by = None;
+        gift.purchased_at = None;
+    }
 
     Ok(inertia::render("MyGifts", props! { gifts }))
 }

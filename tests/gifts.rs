@@ -231,6 +231,35 @@ async fn a_member_can_update_and_delete_only_their_own_gifts(app: Application) -
 }
 
 #[laravel::test]
+async fn my_page_never_reveals_that_a_wish_was_purchased(app: Application) -> laravel::Result<()> {
+    let me = User::factory().create().await?;
+    let buyer = User::factory().create().await?;
+    Gift::factory().for_(Gift::owner, &me).create().await?;
+    Gift::factory()
+        .for_(Gift::owner, &me)
+        .purchased_by(&buyer)
+        .create()
+        .await?;
+
+    app.get("/my-gifts")
+        .acting_as(&me)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("MyGifts")
+        .has_count("gifts", 2)
+        .missing("purchased_gifts")
+        .satisfies("gifts.0.purchased_by", |v: serde_json::Value| v.is_null())
+        .satisfies("gifts.0.purchased_at", |v: serde_json::Value| v.is_null())
+        .missing("gifts.0.purchaser")
+        .satisfies("gifts.1.purchased_by", |v: serde_json::Value| v.is_null())
+        .satisfies("gifts.1.purchased_at", |v: serde_json::Value| v.is_null())
+        .missing("gifts.1.purchaser");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn marking_a_gift_received_hides_it_from_the_list(app: Application) -> laravel::Result<()> {
     let me = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
