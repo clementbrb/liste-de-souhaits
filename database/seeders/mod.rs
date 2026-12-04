@@ -216,7 +216,7 @@ pub async fn database() -> laravel::Result<()> {
     )
     .await?;
 
-    // --- Liste de Tata (quelques idées générées aléatoirement) ---
+    // --- Liste de Tata (quelques souhaits générés aléatoirement) ---
     Gift::factory().count(3).for_(Gift::owner, &tata).create().await?;
 
     Ok(())

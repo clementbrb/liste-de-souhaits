@@ -167,7 +167,7 @@
         </section>
 
         <section>
-            <h2 class="text-lg font-semibold">Mes idées ({gifts.length})</h2>
+            <h2 class="text-lg font-semibold">Mes souhaits ({gifts.length})</h2>
             <ul class="mt-4 space-y-4">
                 {#each gifts as gift (gift.id)}
                     <li class="card bg-base-100 shadow-sm">
@@ -181,7 +181,7 @@
                     </li>
                 {:else}
                     <li class="card bg-base-100 p-5 text-sm text-base-content/50 shadow-sm">
-                        Aucune idée pour l'instant. Ajoute ton premier souhait ci-dessus.
+                        Aucun souhait pour l'instant. Ajoute ton premier souhait ci-dessus.
                     </li>
                 {/each}
             </ul>

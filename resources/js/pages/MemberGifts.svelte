@@ -65,7 +65,7 @@
                                 {:else}
                                     <div class="aura">
                                         <button onclick={() => markPurchased(gift)} class="btn btn-xs">
-                                            Je m'occupe de cette idée
+                                            Je m'occupe de ce souhait
                                         </button>
                                     </div>
                                 {/if}
