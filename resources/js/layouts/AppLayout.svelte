@@ -3,6 +3,7 @@
     import type {Snippet} from 'svelte';
     import AppTour from '@/components/AppTour.svelte';
     import ThemeSwitcher from '@/components/ThemeSwitcher.svelte';
+    import UpdateAvailable from '@/components/UpdateAvailable.svelte';
     import { replayTour } from '@/lib/tour';
     import type {SharedProps} from '@/types';
 
@@ -32,6 +33,7 @@
                     </div>
                     <div class="flex flex-col items-end gap-2">
                         <div class="flex items-center gap-2">
+                            <UpdateAvailable />
                             <ThemeSwitcher/>
                             <button onclick={() => replayTour(component)} class="btn btn-ghost btn-sm">
                                 Revoir le tutoriel

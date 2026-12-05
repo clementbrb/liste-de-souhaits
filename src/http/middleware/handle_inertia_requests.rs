@@ -13,6 +13,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         Ok(props! {
             name => laravel::config().app.name.clone(),
             subtitle => laravel::config().section::<Branding>().subtitle.clone(),
+            "app_version" => crate::support::version::app_version(),
             "auth.user" => user,
         })
     }
