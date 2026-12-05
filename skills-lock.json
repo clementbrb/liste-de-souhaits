@@ -1,22 +1,29 @@
 {
   "skills": {
+    "daisyui": {
+      "commit": "42c76795161d81b723988e5b7848c07697abbce0",
+      "computedHash": "1585d0a690f9507ed11b0e744b56b6fdbccd8e11ae192e0b1f71814cc312c687",
+      "skillPath": "skills/daisyui/SKILL.md",
+      "source": "saadeghi/daisyui",
+      "sourceType": "github"
+    },
     "domain-modeling": {
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef",
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
       "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "grill-with-docs": {
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef",
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef",
-      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
+      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -29,14 +36,14 @@
       "sourceType": "github"
     },
     "to-spec": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
       "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "to-tickets": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c",
       "computedHash": "47fd8213fdeb06518742443d9acee53deeded22572a88d8528dfca523234503b",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
       "source": "mattpocock/skills",
