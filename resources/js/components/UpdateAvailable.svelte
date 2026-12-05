@@ -25,7 +25,7 @@
     // retournée nettoie le minuteur et le listener à la destruction du composant.
     $effect(() => {
         void checkForUpdate();
-        const interval = setInterval(checkForUpdate, 60_000);
+        const interval = setInterval(checkForUpdate, 6_000);
         const onVisible = () => {
             if (document.visibilityState === 'visible') void checkForUpdate();
         };

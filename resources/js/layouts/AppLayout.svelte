@@ -35,9 +35,6 @@
                         <div class="flex items-center gap-2">
                             <UpdateAvailable />
                             <ThemeSwitcher/>
-                            <button onclick={() => replayTour(component)} class="btn btn-ghost btn-sm">
-                                Revoir le tutoriel
-                            </button>
                             <Link href="/logout" method="post" viewTransition as="button" class="btn btn-outline btn-sm">
                                 Se déconnecter
                             </Link>
@@ -50,6 +47,9 @@
                 <nav class="flex gap-1 text-sm">
                     <Link href="/" viewTransition class="btn btn-ghost btn-sm">Accueil</Link>
                     <Link href="/my-gifts" id="tour-nav-my-list" viewTransition class="btn btn-ghost btn-sm">Ma liste</Link>
+                    <button onclick={() => replayTour(component)} class="btn btn-ghost btn-sm">
+                        Revoir le tutoriel de l'app
+                    </button>
                     {#if user.is_admin}
                         <Link href="/admin/members" viewTransition class="btn btn-ghost btn-sm">Administration
                         </Link>
