@@ -1,34 +1,48 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Ma liste de souhaits
 
-## About Laravel
+Une petite application familiale pour préparer Noël : chaque **membre** tient une **liste de souhaits**, les autres membres indiquent de quels cadeaux ils s'occupent pour éviter les doublons. Un membre peut aussi discuter anonymement avec le propriétaire d'un souhait. La connexion se fait sans mot de passe, via un **lien magique** envoyé par e-mail.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- **Backend** : Rust avec [Laravel for Rust](https://laravel.com/rust/docs/) (routing, validation, ORM, files d'attente).
+- **Frontend** : [Inertia v3](https://inertiajs.com/) + **Svelte 5** + TypeScript, stylé avec **Tailwind CSS 4** et **DaisyUI 5**.
+- **Base de données** : PostgreSQL (sessions, cache et jobs sont aussi stockés en base par défaut).
+- **Build** : Vite (via `vite-plus`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Contribuer
 
-## Learning Laravel
+### Prérequis techniques
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+- [Rust](https://www.rust-lang.org/tools/install) (toolchain `cargo`)
+- [Node.js](https://nodejs.org/) `^22.18 || ^24.11 || >=26` et `npm`
+- Une instance **PostgreSQL** accessible (par défaut `postgres://postgres@127.0.0.1/laravel`)
 
-## Code of Conduct
+Redis est optionnel : par défaut, le cache, les sessions et la file d'attente utilisent la base de données.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Lancer le projet en local
 
-## Security Vulnerabilities
+```bash
+cp .env.example .env
+# renseigner DATABASE_URL si besoin, puis :
+cargo run -- key:generate
+cargo run -- migrate        # crée le schéma (la base "laravel" doit exister)
+npm install
+npm run dev                  # serveur Rust + worker de jobs + Vite, en parallèle
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+L'application est ensuite disponible sur [http://localhost:8000](http://localhost:8000).
 
-## License
+La CLI `laravel` peut remplacer `cargo run --` si elle est installée (ex. `laravel migrate`).
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Vérifications usuelles
+
+```bash
+cargo test                   # tests fonctionnels Rust
+npm run types:check          # typecheck du frontend (svelte-check)
+npm run check                # lint/format du frontend
+npm run build                # build de production des assets
+```
+
+## Licence
+
+Logiciel open-source sous licence [MIT](LICENSE.md).
