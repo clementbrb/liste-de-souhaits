@@ -20,7 +20,7 @@
 <div class="min-h-screen bg-base-200 text-base-content antialiased">
     <main class="mx-auto max-w-3xl px-4 py-8">
         {#if user}
-            <header class="mb-6 space-y-2">
+            <header class="sticky top-0 z-10 -mx-4 mb-6 space-y-2 bg-base-200 px-4 py-4">
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex items-center gap-2">
                         <img src="/favicon.svg" alt="" class="size-7" />
