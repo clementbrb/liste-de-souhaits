@@ -33,16 +33,24 @@ The lifecycle of a **Gift**: `available` → `purchased` → `received`. A `purc
 _Avoid_: state, flag
 
 **Purchase**:
-The act of a **Member** marking another member's `available` **Gift** as `purchased`, recording who the **Purchaser** is and when. A member can never purchase their own gift.
+The act of a **Member** marking another member's `available` **Gift** as `purchased`, recording who the **Purchaser** is and when. A member can never purchase their own gift, and the owner's own list never reveals that one of their gifts is `purchased` — on it, a purchased gift is indistinguishable from an available one.
 _Avoid_: order, checkout, buy
 
 **Purchaser**:
-The **Member** who marked a **Gift** as `purchased`. Only the **Purchaser** can cancel the purchase; if the owner deletes a purchased gift, the **Purchaser** is notified.
+The **Member** who marked a **Gift** as `purchased`. Only the **Purchaser** can cancel the purchase; if the owner deletes a purchased gift, the **Purchaser** is notified. In the interface, a purchase is announced as « X s'en occupe », never as a purchase.
 _Avoid_: buyer, owner
 
 **Received**:
-The owner declaring they actually got a `purchased` **Gift**; the gift then disappears from every list.
+The owner declaring they actually got a `purchased` **Gift**; the gift then leaves every **Wish list**. Only its owner keeps it visible, in a collapsed "Déjà reçus" section of their own list.
 _Avoid_: delivered, confirmed
+
+**Conversation**:
+The anonymous discussion attached to a **Gift**, between its owner and the **Member** who started it. At most one **Conversation** per **Gift**; the owner never learns who started it.
+_Avoid_: chat, thread, DM
+
+**Message**:
+A single text written in a **Conversation** by one of its two participants. Unread **Messages** notify the recipient.
+_Avoid_: comment, note
 
 **Magic link**:
 A signed, expiring (30 minutes) URL sent by e-mail that signs a **Member** in without any password.
