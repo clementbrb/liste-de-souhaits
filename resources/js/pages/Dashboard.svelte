@@ -162,7 +162,7 @@
                                             {#snippet actions()}
                                                 {#if gift.status === 'purchased'}
                                                     <span class="badge badge-soft badge-success">
-                                                        Acheté par {gift.purchaser?.name ?? "quelqu'un"}{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
+                                                        {gift.purchaser?.name ?? "quelqu'un"} s'en occupe{gift.purchased_at ? ` le ${formatDate(gift.purchased_at)}` : ''}
                                                     </span>
                                                     {#if gift.purchased_by === me?.id}
                                                         <div class="mt-2">
