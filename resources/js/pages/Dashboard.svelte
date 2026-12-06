@@ -3,12 +3,13 @@
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
+    import GiftListSkeleton from '@/components/GiftListSkeleton.svelte';
     import { formatDate } from '@/lib/format';
     import type { Gift, Member, SharedProps } from '@/types';
 
     interface Props {
-        members: Member[];
-        my_gifts: Gift[];
+        members?: Member[];
+        my_gifts?: Gift[];
         days_until_christmas: number;
     }
 
@@ -18,7 +19,7 @@
     const me = $derived(page.props.auth?.user);
 
     // Pendant le tutoriel, si aucun membre n'a encore de souhait, on affiche des exemples fictifs.
-    const showDemo = $derived(me != null && !me.has_seen_tutorial && members.every((member) => member.gifts.length === 0));
+    const showDemo = $derived(me != null && !me.has_seen_tutorial && members !== undefined && members.every((member) => member.gifts.length === 0));
 
     const demoGifts: Gift[] = [
         {
@@ -67,7 +68,7 @@
     }
 
     function collapseAll() {
-        collapsed = Object.fromEntries(members.map((member) => [member.id, true]));
+        collapsed = Object.fromEntries((members ?? []).map((member) => [member.id, true]));
     }
 
     function markPurchased(gift: Gift) {
@@ -107,10 +108,17 @@
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h2 class="card-title">Ma liste</h2>
-                        <p class="text-sm text-base-content/70">{my_gifts.length} {my_gifts.length > 1 ? 'souhaits' : 'souhait'} sur ta liste.</p>
+                        {#if my_gifts !== undefined}
+                            <p class="text-sm text-base-content/70">{my_gifts.length} {my_gifts.length > 1 ? 'souhaits' : 'souhait'} sur ta liste.</p>
+                        {/if}
                     </div>
                     <Link href="/my-gifts" id="tour-manage-list" viewTransition class="btn btn-primary btn-sm">Gérer ma liste</Link>
                 </div>
+                {#if my_gifts === undefined}
+                    <div class="mt-4">
+                        <GiftListSkeleton count={2} />
+                    </div>
+                {:else}
                 <ul class="mt-4 space-y-3">
                     {#each my_gifts as gift (gift.id)}
                         <li class="rounded-box border border-base-300 bg-base-100 p-3">
@@ -120,6 +128,7 @@
                         <li class="text-sm text-base-content/50">Aucun souhait pour l'instant. Ajoute-en un via « Gérer ma liste ».</li>
                     {/each}
                 </ul>
+                {/if}
             </div>
         </section>
 
@@ -135,6 +144,9 @@
                 </div>
             </div>
 
+            {#if members === undefined}
+                <GiftListSkeleton />
+            {:else}
             {#each members as member (member.id)}
                 <div class="card bg-base-100 shadow-sm">
                     <div class="card-body p-5">
@@ -188,6 +200,7 @@
                     </div>
                 </div>
             {/each}
+            {/if}
 
             {#if showDemo}
                 <div class="card bg-base-100 shadow-sm">

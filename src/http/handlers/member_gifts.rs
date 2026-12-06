@@ -8,15 +8,24 @@ pub async fn show(Authenticated(me): Authenticated<User>, user: User) -> laravel
         laravel::abort!(403, "Ceci est ta propre liste.");
     }
 
-    let gifts = user
-        .gifts()
-        .filter(Gift::status.ne(Status::Received))
-        .with(Gift::purchaser)
-        .with(Gift::conversation)
-        .order_by(Gift::desire_level.desc())
-        .order_by(Gift::created_at.desc())
-        .get()
-        .await?;
+    let user_id = user.id;
 
-    Ok(inertia::render("MemberGifts", props! { member => user, gifts }))
+    Ok(inertia::render(
+        "MemberGifts",
+        props! {
+            member => user,
+            // Liste chargée à part : le front affiche un skeleton entre-temps.
+            gifts => inertia::defer(async move || {
+                Gift::query()
+                    .filter(Gift::user_id.eq(user_id))
+                    .filter(Gift::status.ne(Status::Received))
+                    .with(Gift::purchaser)
+                    .with(Gift::conversation)
+                    .order_by(Gift::desire_level.desc())
+                    .order_by(Gift::created_at.desc())
+                    .get()
+                    .await
+            }),
+        },
+    ))
 }

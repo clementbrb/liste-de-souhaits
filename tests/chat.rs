@@ -137,18 +137,22 @@ async fn viewing_a_conversation_marks_incoming_messages_as_read(app: Application
 async fn a_started_chat_is_visible_on_the_wish_lists(app: Application) -> laravel::Result<()> {
     let (me, owner, _gift, conversation) = chat_setup().await?;
 
-    app.get("/")
-        .acting_as(&me)
+    let response = app.get("/").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.deferred("default", &["members", "my_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_ok()
-        .assert_inertia()
         .satisfies("members.0.gifts.0.conversation.id", |id: i64| id == conversation.id);
 
-    app.get(format!("/members/{}", owner.id))
-        .acting_as(&me)
-        .await
-        .assert_ok()
+    let response = app.get(format!("/members/{}", owner.id)).acting_as(&me).await;
+    response.assert_ok();
+    response
         .assert_inertia()
+        .deferred("default", &["gifts"])
+        .load_deferred_props()
+        .await
         .satisfies("gifts.0.conversation.id", |id: i64| id == conversation.id);
 
     Ok(())
@@ -160,12 +164,16 @@ async fn no_chat_info_is_shown_when_no_conversation_exists(app: Application) -> 
     let owner = User::factory().create().await?;
     Gift::factory().for_(Gift::owner, &owner).create().await?;
 
-    app.get("/")
-        .acting_as(&me)
-        .await
-        .assert_ok()
+    let response = app.get("/").acting_as(&me).await;
+    response.assert_ok();
+    response
         .assert_inertia()
-        .satisfies("members.0.gifts.0.conversation", |conversation: serde_json::Value| conversation.is_null());
+        .deferred("default", &["members", "my_gifts"])
+        .load_deferred_props()
+        .await
+        .satisfies("members.0.gifts.0.conversation", |conversation: serde_json::Value| {
+            conversation.is_null()
+        });
 
     Ok(())
 }

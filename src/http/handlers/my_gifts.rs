@@ -58,29 +58,40 @@ impl GiftForm {
 }
 
 pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
-    // On ne divulgue aucun achat : les souhaits achetés restent indiscernables des autres.
-    let mut gifts = user
-        .gifts()
-        .filter(Gift::status.ne(Status::Received))
-        .with(Gift::conversation)
-        .order_by(Gift::created_at.desc())
-        .get()
-        .await?;
+    let user_id = user.id;
 
-    for gift in &mut gifts {
-        gift.purchased_by = None;
-        gift.purchased_at = None;
-    }
+    Ok(inertia::render(
+        "MyGifts",
+        props! {
+            // Listes chargées à part : le front affiche un skeleton entre-temps.
+            gifts => inertia::defer(async move || -> laravel::Result<Vec<Gift>> {
+                // On ne divulgue aucun achat : les souhaits achetés restent indiscernables des autres.
+                let mut gifts = Gift::query()
+                    .filter(Gift::user_id.eq(user_id))
+                    .filter(Gift::status.ne(Status::Received))
+                    .with(Gift::conversation)
+                    .order_by(Gift::created_at.desc())
+                    .get()
+                    .await?;
 
-    let received_gifts = user
-        .gifts()
-        .filter(Gift::status.eq(Status::Received))
-        .with(Gift::conversation)
-        .order_by(Gift::received_at.desc())
-        .get()
-        .await?;
+                for gift in &mut gifts {
+                    gift.purchased_by = None;
+                    gift.purchased_at = None;
+                }
 
-    Ok(inertia::render("MyGifts", props! { gifts, received_gifts }))
+                Ok(gifts)
+            }),
+            received_gifts => inertia::defer(async move || {
+                Gift::query()
+                    .filter(Gift::user_id.eq(user_id))
+                    .filter(Gift::status.eq(Status::Received))
+                    .with(Gift::conversation)
+                    .order_by(Gift::received_at.desc())
+                    .get()
+                    .await
+            }),
+        },
+    ))
 }
 
 pub async fn store(user: Authenticated<User>, Valid(form): Valid<GiftForm>) -> laravel::Result<Redirect> {

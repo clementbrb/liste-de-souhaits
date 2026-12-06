@@ -3,12 +3,13 @@
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
+    import GiftListSkeleton from '@/components/GiftListSkeleton.svelte';
     import { formatDate } from '@/lib/format';
     import type { Gift, SharedProps, User } from '@/types';
 
     interface Props {
         member: User;
-        gifts: Gift[];
+        gifts?: Gift[];
     }
 
     let { member, gifts }: Props = $props();
@@ -45,6 +46,9 @@
             <p class="text-sm text-base-content/60">Indique ici ce que tu as acheté pour éviter les doublons.</p>
         </header>
 
+        {#if gifts === undefined}
+            <GiftListSkeleton />
+        {:else}
         <ul class="space-y-4">
             {#each gifts as gift (gift.id)}
                 <li class="card bg-base-100 shadow-sm">
@@ -90,6 +94,7 @@
                 </li>
             {/each}
         </ul>
+        {/if}
     </div>
 </AppLayout>
 

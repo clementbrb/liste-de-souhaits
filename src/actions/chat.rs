@@ -19,10 +19,7 @@ pub async fn send_unread_messages_recap() -> laravel::Result<()> {
         return Ok(());
     }
 
-    let conversation_ids = unread
-        .iter()
-        .map(|message| message.conversation_id)
-        .collect::<Vec<_>>();
+    let conversation_ids = unread.iter().map(|message| message.conversation_id).collect::<Vec<_>>();
 
     let conversations = Conversation::query()
         .filter(Conversation::id.is_in(&conversation_ids))
@@ -52,9 +49,7 @@ pub async fn send_unread_messages_recap() -> laravel::Result<()> {
     for (recipient_id, items) in by_recipient {
         let recipient = User::find_or_fail(recipient_id).await?;
 
-        notification::to(&recipient)
-            .send(UnreadMessagesRecap { items })
-            .await?;
+        notification::to(&recipient).send(UnreadMessagesRecap { items }).await?;
     }
 
     Ok(())

@@ -10,15 +10,18 @@ async fn the_dashboard_lists_other_members_gifts(app: Application) -> laravel::R
     let other = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &other).create().await?;
 
-    app.get("/")
-        .acting_as(&me)
+    // Les listes sont des props différées : absentes de la réponse initiale, chargées à part.
+    let response = app.get("/").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.component("Dashboard")
+        .has("days_until_christmas")
+        .deferred("default", &["members", "my_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_ok()
-        .assert_inertia()
-        .component("Dashboard")
         .has("members")
         .has("my_gifts")
-        .has("days_until_christmas")
         .satisfies("members.0.gifts.0.id", |id: i64| id == gift.id);
 
     Ok(())
@@ -30,12 +33,14 @@ async fn the_dashboard_lists_my_own_gifts_but_not_received_ones(app: Application
     let mine = Gift::factory().for_(Gift::owner, &me).create().await?;
     Gift::factory().for_(Gift::owner, &me).received().create().await?;
 
-    app.get("/")
-        .acting_as(&me)
+    let response = app.get("/").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.component("Dashboard")
+        .deferred("default", &["members", "my_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_ok()
-        .assert_inertia()
-        .component("Dashboard")
         .has_count("my_gifts", 1)
         .satisfies("my_gifts.0.id", |id: i64| id == mine.id);
 
@@ -52,15 +57,21 @@ async fn the_dashboard_never_reveals_who_purchased_my_own_gifts(app: Application
         .create()
         .await?;
 
-    app.get("/")
-        .acting_as(&me)
+    let response = app.get("/").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.component("Dashboard")
+        .deferred("default", &["members", "my_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_ok()
-        .assert_inertia()
-        .component("Dashboard")
         .has_count("my_gifts", 1)
-        .satisfies("my_gifts.0.purchased_by", |purchased_by: serde_json::Value| purchased_by.is_null())
-        .satisfies("my_gifts.0.purchased_at", |purchased_at: serde_json::Value| purchased_at.is_null())
+        .satisfies("my_gifts.0.purchased_by", |purchased_by: serde_json::Value| {
+            purchased_by.is_null()
+        })
+        .satisfies("my_gifts.0.purchased_at", |purchased_at: serde_json::Value| {
+            purchased_at.is_null()
+        })
         .missing("my_gifts.0.purchaser");
 
     Ok(())
@@ -72,11 +83,13 @@ async fn received_gifts_are_hidden_from_the_dashboard(app: Application) -> larav
     let other = User::factory().create().await?;
     Gift::factory().for_(Gift::owner, &other).received().create().await?;
 
-    app.get("/")
-        .acting_as(&me)
+    let response = app.get("/").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.deferred("default", &["members", "my_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_ok()
-        .assert_inertia()
         .satisfies("members.0.gifts", |gifts: Vec<serde_json::Value>| gifts.is_empty());
 
     Ok(())
@@ -241,12 +254,14 @@ async fn my_page_never_reveals_that_a_wish_was_purchased(app: Application) -> la
         .create()
         .await?;
 
-    app.get("/my-gifts")
-        .acting_as(&me)
+    let response = app.get("/my-gifts").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.component("MyGifts")
+        .deferred("default", &["gifts", "received_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_ok()
-        .assert_inertia()
-        .component("MyGifts")
         .has_count("gifts", 2)
         .missing("purchased_gifts")
         .satisfies("gifts.0.purchased_by", |v: serde_json::Value| v.is_null())
@@ -264,11 +279,14 @@ async fn marking_a_gift_received_moves_it_to_the_received_accordion(app: Applica
     let me = User::factory().create().await?;
     let gift = Gift::factory().for_(Gift::owner, &me).create().await?;
 
-    app.get("/my-gifts")
-        .acting_as(&me)
+    let response = app.get("/my-gifts").acting_as(&me).await;
+    response.assert_ok();
+    let page = response.assert_inertia();
+    page.component("MyGifts")
+        .deferred("default", &["gifts", "received_gifts"]);
+
+    page.load_deferred_props()
         .await
-        .assert_inertia()
-        .component("MyGifts")
         .has_count("gifts", 1)
         .has_count("received_gifts", 0);
 
@@ -281,10 +299,12 @@ async fn marking_a_gift_received_moves_it_to_the_received_accordion(app: Applica
     assert_eq!(gift.status, Status::Received);
     assert!(gift.received_at.is_some());
 
-    app.get("/my-gifts")
-        .acting_as(&me)
-        .await
+    let response = app.get("/my-gifts").acting_as(&me).await;
+    response.assert_ok();
+    response
         .assert_inertia()
+        .load_deferred_props()
+        .await
         .has_count("gifts", 0)
         .has_count("received_gifts", 1)
         .satisfies("received_gifts.0.id", |id: i64| id == gift.id);

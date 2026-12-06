@@ -3,12 +3,13 @@
     import AppLayout from '@/layouts/AppLayout.svelte';
     import ConfirmDialog from '@/components/ConfirmDialog.svelte';
     import GiftCard from '@/components/GiftCard.svelte';
+    import GiftListSkeleton from '@/components/GiftListSkeleton.svelte';
     import Stars from '@/components/Stars.svelte';
     import type { Gift } from '@/types';
 
     interface Props {
-        gifts: Gift[];
-        received_gifts: Gift[];
+        gifts?: Gift[];
+        received_gifts?: Gift[];
     }
 
     let { gifts, received_gifts }: Props = $props();
@@ -167,7 +168,12 @@
         </section>
 
         <section id="tour-gifts-list">
-            <h2 class="text-lg font-semibold">Mes souhaits ({gifts.length})</h2>
+            <h2 class="text-lg font-semibold">Mes souhaits{#if gifts !== undefined} ({gifts.length}){/if}</h2>
+            {#if gifts === undefined}
+                <div class="mt-4">
+                    <GiftListSkeleton />
+                </div>
+            {:else}
             <ul class="mt-4 space-y-4">
                 {#each gifts as gift (gift.id)}
                     <li class="card bg-base-100 shadow-sm">
@@ -185,9 +191,12 @@
                     </li>
                 {/each}
             </ul>
+            {/if}
         </section>
 
-        {#if received_gifts.length > 0}
+        {#if received_gifts === undefined}
+            <GiftListSkeleton count={1} />
+        {:else if received_gifts.length > 0}
             <section class="collapse collapse-arrow bg-base-100 shadow-sm">
                 <input type="checkbox" />
                 <h2 class="collapse-title text-lg font-semibold">Déjà reçus ({received_gifts.length})</h2>

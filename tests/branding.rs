@@ -9,9 +9,7 @@ fn app_with_subtitle() -> Application {
 }
 
 fn app_without_subtitle() -> Application {
-    app::testing::configure()
-        .with_env("APP_SUBTITLE", "")
-        .create()
+    app::testing::configure().with_env("APP_SUBTITLE", "").create()
 }
 
 #[laravel::test(app = app_with_subtitle)]
